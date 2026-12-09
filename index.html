@@ -1352,7 +1352,7 @@
       function parseMemoLines(memo) {
         return memo
           .split(/\r?\n/)
-          .map((line) => line.replace(/^[-•*·\d.)\s]+/, "").trim())
+          .map((line) => line.replace(/^\s*(?:[-•*·▶▷○●■□]+|\d+[.)])\s*/, "").trim())
           .filter(Boolean);
       }
 
@@ -1460,7 +1460,9 @@
         });
 
         wrap.innerHTML = "";
-        recommended.forEach((tag) => {
+        // 프로그램명을 바꿔 추천에서 사라진 선택 태그도 칩으로 남겨 해제할 수 있게 한다
+        const chipTags = [...new Set([...recommended, ...state.selectedHashtags])];
+        chipTags.forEach((tag) => {
           const isSelected = state.selectedHashtags.includes(tag);
           const btn = document.createElement("button");
           btn.type = "button";
@@ -1578,41 +1580,56 @@
           warnBox.classList.remove("hidden");
         }
 
+        let addedCount = 0;
+        const failedNames = [];
         for (const file of accepted) {
-          const dataUrl = await new Promise((resolve, reject) => {
-            const reader = new FileReader();
-            reader.onload = () => resolve(reader.result);
-            reader.onerror = reject;
-            reader.readAsDataURL(file);
-          });
-          const img = await new Promise((resolve, reject) => {
-            const image = new Image();
-            image.onload = () => resolve(image);
-            image.onerror = reject;
-            image.src = dataUrl;
-          });
-          const baseCanvas = centerCropTo3x2Canvas(img);
-          const photo = {
-            id: "ph_" + Date.now() + "_" + Math.random().toString(36).slice(2, 7),
-            name: file.name,
-            caption: "",
-            baseCanvas,
-            displayDataUrl: "",
-            displayImg: null,
-            mosaicRects: [],
-            mosaicEnabled: false,
-            consentChecked: false
-          };
-          await renderPhotoWithMosaic(photo);
-          state.photos.push(photo);
-          if (!state.coverPhotoId) state.coverPhotoId = photo.id;
+          if (state.photos.length >= 10) break; // 동시에 여러 번 올린 경우에도 10장 초과 방지
+          try {
+            const dataUrl = await new Promise((resolve, reject) => {
+              const reader = new FileReader();
+              reader.onload = () => resolve(reader.result);
+              reader.onerror = () => reject(reader.error);
+              reader.readAsDataURL(file);
+            });
+            const img = await new Promise((resolve, reject) => {
+              const image = new Image();
+              image.onload = () => resolve(image);
+              image.onerror = () => reject(new Error("decode"));
+              image.src = dataUrl;
+            });
+            const baseCanvas = centerCropTo3x2Canvas(img);
+            const photo = {
+              id: "ph_" + Date.now() + "_" + Math.random().toString(36).slice(2, 7),
+              name: file.name,
+              caption: "",
+              baseCanvas,
+              displayDataUrl: "",
+              displayImg: null,
+              mosaicRects: [],
+              mosaicEnabled: false,
+              consentChecked: false
+            };
+            await renderPhotoWithMosaic(photo);
+            state.photos.push(photo);
+            if (!state.coverPhotoId) state.coverPhotoId = photo.id;
+            addedCount++;
+          } catch {
+            // HEIC 등 브라우저가 읽지 못하는 파일은 건너뛰고 나머지를 계속 처리
+            failedNames.push(file.name);
+          }
+        }
+
+        if (failedNames.length > 0) {
+          const extra = `읽을 수 없는 사진 ${failedNames.length}장은 제외했습니다(${failedNames.slice(0, 3).join(", ")}${failedNames.length > 3 ? " 등" : ""}). JPG·PNG로 변환 후 다시 올려 주세요.`;
+          warnBox.textContent = warnBox.classList.contains("hidden") ? extra : `${warnBox.textContent} ${extra}`;
+          warnBox.classList.remove("hidden");
         }
 
         syncCardSlidesWithPhotos();
         renderPhotoGrid();
         renderAllPreviews();
         updateReviewNeededBox();
-        showToast(`${accepted.length}장의 사진을 3:2(1200×800px)로 자동 크롭했습니다.`);
+        if (addedCount > 0) showToast(`${addedCount}장의 사진을 3:2(1200×800px)로 자동 크롭했습니다.`);
       }
 
       function renderPhotoGrid() {
@@ -1655,7 +1672,7 @@
 
               <div class="field" style="gap:3px;">
                 <label style="font-size:11.5px; color:var(--text-secondary);">사진 하단 관련 내용</label>
-                <textarea class="photo-caption-input" data-act="captionInput" rows="2" placeholder="이 사진 아래에 들어갈 설명을 작성하세요">${photo.caption || ""}</textarea>
+                <textarea class="photo-caption-input" data-act="captionInput" rows="2" placeholder="이 사진 아래에 들어갈 설명을 작성하세요"></textarea>
               </div>
 
               <div class="photo-controls-row">
@@ -1668,6 +1685,8 @@
             </div>
           `;
 
+          // 설명은 innerHTML이 아닌 value로 넣어 '&', '</textarea>' 등이 깨지지 않게 한다
+          card.querySelector('[data-act="captionInput"]').value = photo.caption || "";
           card.querySelector('[data-act="left"]').addEventListener("click", () => movePhoto(idx, -1));
           card.querySelector('[data-act="right"]').addEventListener("click", () => movePhoto(idx, 1));
           card.querySelector('[data-act="cover"]').addEventListener("click", () => {
@@ -1681,6 +1700,8 @@
             photo.mosaicEnabled = e.target.checked;
             if (photo.mosaicEnabled) {
               openRightPaneMosaicEditor(photo.id);
+              // 이전에 지정한 영역이 있으면 저장·미리보기용 이미지에도 바로 반영
+              if (photo.mosaicRects.length > 0) renderPhotoWithMosaic(photo).then(() => { renderPhotoGrid(); renderAllPreviews(); });
             } else {
               if (state.editingMosaicPhotoId === photo.id) closeRightPaneMosaicEditor(false);
               renderPhotoWithMosaic(photo).then(() => {
@@ -1817,9 +1838,10 @@
 
       function getCanvasPoint(canvas, clientX, clientY) {
         const rect = canvas.getBoundingClientRect();
+        const clamp = (v, max) => Math.max(0, Math.min(max, v));
         return {
-          x: ((clientX - rect.left) / rect.width) * canvas.width,
-          y: ((clientY - rect.top) / rect.height) * canvas.height
+          x: clamp(((clientX - rect.left) / rect.width) * canvas.width, canvas.width),
+          y: clamp(((clientY - rect.top) / rect.height) * canvas.height, canvas.height)
         };
       }
 
@@ -1927,7 +1949,7 @@
         const data = getFormData();
         const guardBox = $("step1GuardrailMsg");
 
-        if (!data.memo) {
+        if (!data.memo || parseMemoLines(data.memo).length === 0) {
           guardBox.textContent = "핵심 활동 메모가 비어 있어 초안 생성을 차단했습니다. 오늘 있었던 사실만 간단히 적어주세요.";
           guardBox.classList.remove("hidden");
           $("activityMemo").focus();
@@ -1999,10 +2021,14 @@
             if (tail === "함") stem = `${prefix}했`;
             else if (tail === "됨") stem = `${prefix}되었`;
             else if (["했음", "였음", "았음", "었음"].includes(tail)) stem = `${prefix}${tail.slice(0, -1)}`;
-            else if (tail === "임") { stem = `${prefix}이`; isCopula = true; }
+            else if (tail === "임" && !/(모임|쓰임|짜임)$/.test(clean)) { stem = `${prefix}이`; isCopula = true; }
+            else if (tail === "임") stem = "";
             else return `${clean}.`;
 
-            if (style === "concise") return isCopula ? `${stem}입니다.` : `${stem}습니다.`;
+            // '모임' 같은 명사로 끝나는 메모는 명사구 처리로 넘긴다
+            if (stem === "" && tail === "임") return formatMemoNoun(clean, style, idx, total);
+
+            if (style === "concise") return isCopula ? `${prefix}입니다.` : `${stem}습니다.`;
             if (style === "warm") {
               if (isCopula) return `${stem}랍니다.`;
               return idx === total - 1 ? `${stem}으며 정겨운 시간을 보냈답니다.` : `${stem}답니다.`;
@@ -2014,7 +2040,11 @@
             return `또한 ${stem}습니다.`;
           }
 
-          // 명사구 메모 처리
+          return formatMemoNoun(clean, style, idx, total);
+        }
+
+        // 명사구 메모 처리
+        function formatMemoNoun(clean, style, idx, total) {
           if (style === "concise") return `${josa(clean, "을/를")} 진행했습니다.`;
           if (style === "warm") {
             if (idx === 0) return `이날은 서로 인사를 나눈 뒤 ${josa(clean, "을/를")} 함께하며 정겨운 시간을 보냈는데요.`;
@@ -2071,7 +2101,9 @@
         }
         const prog = data.programName || data.category || "복지관 이야기";
         const paragraphs = body.split(/\n{2,}/).map((p) => p.trim()).filter(Boolean);
-        const coreParas = paragraphs.slice(1, 4).join("\n\n") || paragraphs[0];
+        // 인사말 문단('안녕하세요…')이 있을 때만 건너뛴다(간결체는 인사말이 없음)
+        const skipGreeting = /^안녕하세요/.test(paragraphs[0]) ? 1 : 0;
+        const coreParas = paragraphs.slice(skipGreeting, skipGreeting + 3).join("\n\n") || paragraphs[0];
         const metaLine = [
           data.eventDate ? `📅 ${formatKoreanDate(data.eventDate)}` : "",
           data.location ? `📍 ${data.location}` : ""
@@ -2318,7 +2350,7 @@
         const tagBoxH = tagLines.length > 0 ? 44 + tagLines.length * 34 : 0;
         const footerH = 112;
 
-        const totalH = headerH + 40 + bodyCardH + (photosSectionH ? 36 + photosSectionH : 28) + (tagBoxH ? tagBoxH + 34 : 0) + footerH;
+        const totalH = headerH + 40 + bodyCardH + (photosSectionH ? 36 + photosSectionH : 64) +(tagBoxH ? tagBoxH + 34 : 0) + footerH;
         canvas.width = W;
         canvas.height = totalH;
         $("unifiedSizeLabel").textContent = `${W} × ${totalH}px (JPG)`;
@@ -3003,6 +3035,11 @@
           btn.addEventListener("click", () => {
             document.querySelectorAll(".tone-pill").forEach((b) => b.classList.toggle("active", b === btn));
             state.toneStyle = btn.dataset.style;
+            if (state.homepageEditedManually && $("homepageBody").value.trim()) {
+              // 직접 고친 본문을 말없이 덮어쓰지 않도록 확인 안내를 띄운다(확인 시 선택한 말투로 재생성)
+              $("draftOverwriteNotice").classList.remove("hidden");
+              return;
+            }
             if ($("activityMemo").value.trim()) {
               generateDraftContent(state.toneStyle);
               showToast(`‘${btn.textContent}’ 말투로 다듬었습니다.`);
