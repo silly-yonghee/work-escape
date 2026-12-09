@@ -1,0 +1,192 @@
+{
+  "run_id": "demo-20250201-001",
+  "harness_version": "synthetic-demo",
+  "as_of": "2025-02-01T12:00:00+09:00",
+  "evidence": [
+    {
+      "id": "E1",
+      "source": "합성 교육용 원문 1. 예시 기업의 연간 이익률은 8%에서 10%로 상승했고 비교군은 없다.",
+      "published_at": "2025-01-15T09:00:00+09:00",
+      "observed_at": "2025-01-15T09:00:00+09:00",
+      "ingested_at": "2025-02-01T11:00:00+09:00",
+      "effective_at": "2024-12-31T23:59:59+09:00",
+      "revision_id": "E1-r0"
+    }
+  ],
+  "work": {
+    "fundamental": {
+      "session": "fundamental-demo",
+      "finding": "이익률 2%p 개선",
+      "refs": [
+        "E1"
+      ],
+      "model": "openai/demo"
+    },
+    "sentiment": {
+      "session": "sentiment-demo",
+      "finding": "심리 자료 미제공",
+      "refs": [
+        "E1"
+      ],
+      "model": "google/demo"
+    },
+    "news": {
+      "session": "news-demo",
+      "finding": "이익률 공지만 확인",
+      "refs": [
+        "E1"
+      ],
+      "model": "google/demo"
+    },
+    "technical": {
+      "session": "technical-demo",
+      "finding": "가격 자료 미제공",
+      "refs": [
+        "E1"
+      ],
+      "model": "openai/demo"
+    },
+    "bull": {
+      "session": "bull-demo",
+      "finding": "마진 개선은 긍정적",
+      "refs": [
+        "E1"
+      ],
+      "model": "anthropic/demo"
+    },
+    "bear": {
+      "session": "bear-demo",
+      "finding": "지속성 미확인",
+      "refs": [
+        "E1"
+      ],
+      "model": "google/demo"
+    },
+    "facilitator": {
+      "session": "facilitator-demo",
+      "finding": "후속 공시로 지속성을 확인",
+      "refs": [
+        "E1"
+      ],
+      "model": "anthropic/demo"
+    },
+    "trader": {
+      "session": "trader-demo",
+      "finding": "관찰 유지",
+      "refs": [
+        "E1"
+      ],
+      "model": "anthropic/demo"
+    },
+    "risky": {
+      "session": "risky-demo",
+      "finding": "이익률 개선 기회",
+      "refs": [
+        "E1"
+      ],
+      "model": "openai/demo"
+    },
+    "neutral": {
+      "session": "neutral-demo",
+      "finding": "추가 데이터 대기",
+      "refs": [
+        "E1"
+      ],
+      "model": "openai/demo"
+    },
+    "safe": {
+      "session": "safe-demo",
+      "finding": "비교 자료 부족",
+      "refs": [
+        "E1"
+      ],
+      "model": "openai/demo"
+    }
+  },
+  "council": [
+    {
+      "lens": "data",
+      "label": "A",
+      "session": "data-review",
+      "finding": "시점 확인",
+      "refs": [
+        "E1"
+      ],
+      "review_of": "B",
+      "critique": "지속성 가정 확인 필요",
+      "unresolved": false,
+      "model": "openai/demo"
+    },
+    {
+      "lens": "failure",
+      "label": "B",
+      "session": "failure-review",
+      "finding": "일회성 효과 가능",
+      "refs": [
+        "E1"
+      ],
+      "review_of": "C",
+      "critique": "거래가 없는 조건 확인",
+      "unresolved": false,
+      "model": "google/demo"
+    },
+    {
+      "lens": "portfolio",
+      "label": "C",
+      "session": "portfolio-review",
+      "finding": "관찰만 제안",
+      "refs": [
+        "E1"
+      ],
+      "review_of": "D",
+      "critique": "가치 판단 보류에 동의",
+      "unresolved": false,
+      "model": "openai/demo"
+    },
+    {
+      "lens": "value",
+      "label": "D",
+      "session": "value-review",
+      "finding": "가격 대비 가치 불명",
+      "refs": [
+        "E1"
+      ],
+      "review_of": "E",
+      "critique": "비교군 필요",
+      "unresolved": false,
+      "model": "openai/demo"
+    },
+    {
+      "lens": "alternative",
+      "label": "E",
+      "session": "alternative-review",
+      "finding": "경쟁사 자료 필요",
+      "refs": [
+        "E1"
+      ],
+      "review_of": "A",
+      "critique": "근거 범위 확인",
+      "unresolved": false,
+      "model": "google/demo"
+    }
+  ],
+  "chair": {
+    "session": "chair-demo",
+    "finding": "비교군 부족을 기록하고 관찰 안건으로 상정",
+    "refs": [
+      "E1"
+    ],
+    "verdict": "advance",
+    "model": "anthropic/demo"
+  },
+  "fund_manager": {
+    "session": "fm-demo",
+    "finding": "거래 없이 다음 공시 확인을 제안",
+    "refs": [
+      "E1"
+    ],
+    "verdict": "advance",
+    "model": "anthropic/demo"
+  },
+  "local_risk": "pass"
+}
