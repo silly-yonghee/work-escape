@@ -1,0 +1,3239 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="color-scheme" content="light" />
+  <title>강동종합사회복지관 홍보 소식 작성 도우미</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --bg-page: #f3f5f8;
+      --bg-card: #ffffff;
+      --bg-subtle: #f8fafc;
+      --border: #dce3ec;
+      --border-strong: #b8c4d4;
+      --text-primary: #111827;
+      --text-secondary: #4b5563;
+      --text-muted: #6b7280;
+      --brand-green: #167a3b;
+      --brand-orange: #e34927;
+      --brand-yellow: #fdd835;
+      --brand-blue: #31a1c0;
+      --accent: #167a3b;
+      --accent-soft: #eaf6ee;
+      --danger: #dc2626;
+      --danger-soft: #fef2f2;
+      --warn: #b45309;
+      --warn-soft: #fffbeb;
+      --shadow-sm: 0 1px 3px rgba(17, 24, 39, 0.06);
+      --shadow-md: 0 6px 20px rgba(17, 24, 39, 0.08);
+      --radius-md: 12px;
+      --radius-sm: 8px;
+      --font-sans: "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg-page);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      font-size: 14px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    input, textarea, select, button {
+      font-family: inherit;
+      color: var(--text-primary);
+    }
+
+    input[type="text"],
+    input[type="date"],
+    input[type="number"],
+    textarea,
+    select {
+      width: 100%;
+      background-color: #ffffff;
+      color: #111827;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      padding: 9px 11px;
+      font-size: 14px;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+
+    input:focus, textarea:focus, select:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(22, 122, 59, 0.14);
+    }
+
+    textarea {
+      resize: vertical;
+      min-height: 76px;
+    }
+
+    button {
+      cursor: pointer;
+      border: 1px solid var(--border-strong);
+      background-color: #ffffff;
+      color: #111827;
+      border-radius: var(--radius-sm);
+      padding: 8px 13px;
+      font-size: 13px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: background-color 0.15s, border-color 0.15s, transform 0.05s;
+    }
+
+    button:hover:not(:disabled) { background-color: #f3f4f6; }
+    button:active:not(:disabled) { transform: translateY(1px); }
+    button:disabled { opacity: 0.48; cursor: not-allowed; }
+
+    .btn-primary {
+      background-color: var(--brand-green);
+      border-color: var(--brand-green);
+      color: #ffffff;
+    }
+    .btn-primary:hover:not(:disabled) {
+      background-color: #126630;
+      border-color: #126630;
+    }
+
+    .btn-blue {
+      background-color: var(--brand-blue);
+      border-color: var(--brand-blue);
+      color: #ffffff;
+    }
+    .btn-blue:hover:not(:disabled) {
+      background-color: #2689a5;
+      border-color: #2689a5;
+    }
+
+    .btn-orange {
+      background-color: var(--brand-orange);
+      border-color: var(--brand-orange);
+      color: #ffffff;
+    }
+    .btn-orange:hover:not(:disabled) {
+      background-color: #c83d1e;
+      border-color: #c83d1e;
+    }
+
+    .btn-lg {
+      padding: 13px 20px;
+      font-size: 15px;
+      font-weight: 800;
+      border-radius: 10px;
+    }
+
+    .btn-sm { padding: 5px 9px; font-size: 12px; }
+
+    .btn-danger-outline {
+      color: var(--danger);
+      border-color: #fca5a5;
+      background-color: #ffffff;
+    }
+    .btn-danger-outline:hover:not(:disabled) { background-color: var(--danger-soft); }
+
+    /* Header */
+    .app-header {
+      background-color: #ffffff;
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .header-inner {
+      max-width: 1540px;
+      margin: 0 auto;
+      padding: 11px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand-lockup { display: flex; align-items: center; gap: 12px; }
+    .brand-titles { display: flex; flex-direction: column; line-height: 1.25; }
+    .brand-sub { font-size: 11px; font-weight: 600; color: var(--text-secondary); }
+    .brand-main {
+      font-size: 17px;
+      font-weight: 800;
+      color: var(--text-primary);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .app-badge {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background-color: var(--accent-soft);
+      color: var(--brand-green);
+      border: 1px solid #bce3c8;
+    }
+
+    .header-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .status-pill {
+      font-size: 12px;
+      color: var(--text-secondary);
+      background-color: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 5px 11px;
+    }
+
+    /* Main Grid */
+    .main-container {
+      max-width: 1540px;
+      margin: 0 auto;
+      padding: 18px 20px 42px;
+      display: grid;
+      grid-template-columns: minmax(430px, 1.06fr) minmax(460px, 0.94fr);
+      gap: 20px;
+      align-items: start;
+    }
+
+    @media (max-width: 1140px) {
+      .main-container { grid-template-columns: 1fr; }
+    }
+
+    .left-column { display: flex; flex-direction: column; gap: 18px; }
+
+    .right-column {
+      position: sticky;
+      top: 76px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    @media (max-width: 1140px) {
+      .right-column { position: static; }
+    }
+
+    /* Card Panels */
+    .step-card {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-sm);
+      overflow: hidden;
+    }
+
+    .step-header {
+      padding: 13px 18px;
+      background-color: var(--bg-subtle);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .step-title {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--text-primary);
+      margin: 0;
+    }
+
+    .step-num {
+      width: 24px;
+      height: 24px;
+      border-radius: 999px;
+      background-color: var(--brand-green);
+      color: #ffffff;
+      font-size: 12px;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .step-body {
+      padding: 17px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 13px;
+    }
+
+    .form-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .form-grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; }
+
+    @media (max-width: 680px) {
+      .form-grid-2, .form-grid-3 { grid-template-columns: 1fr; }
+    }
+
+    .field { display: flex; flex-direction: column; gap: 5px; }
+    .field label {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--text-primary);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .req-tag { color: var(--danger); font-size: 11px; font-weight: 700; }
+    .hint-text { font-size: 11.5px; color: var(--text-muted); margin: 0; }
+
+    .preset-bar {
+      background-color: var(--bg-subtle);
+      border: 1px dashed var(--border-strong);
+      border-radius: var(--radius-sm);
+      padding: 9px 12px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .preset-bar-label { font-size: 12px; font-weight: 700; color: var(--text-secondary); }
+
+    details.optional-facts {
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      background-color: #fbfcfe;
+    }
+    details.optional-facts summary {
+      cursor: pointer;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--text-secondary);
+      user-select: none;
+    }
+    details.optional-facts[open] summary { margin-bottom: 11px; }
+
+    .alert-box {
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      font-size: 12.5px;
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+    }
+    .alert-danger { background-color: var(--danger-soft); border: 1px solid #fecaca; color: #991b1b; }
+    .alert-warn { background-color: var(--warn-soft); border: 1px solid #fde68a; color: #92400e; }
+    .alert-info { background-color: #eff6ff; border: 1px solid #bfdbfe; color: #1e40af; }
+
+    /* Photo Dropzone & Cards */
+    .dropzone {
+      border: 2px dashed var(--border-strong);
+      border-radius: var(--radius-md);
+      background-color: var(--bg-subtle);
+      padding: 18px 16px;
+      text-align: center;
+      cursor: pointer;
+      transition: border-color 0.15s, background-color 0.15s;
+    }
+    .dropzone.dragover {
+      border-color: var(--brand-green);
+      background-color: var(--accent-soft);
+    }
+
+    .photo-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+      gap: 12px;
+    }
+
+    .photo-card {
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      background-color: #ffffff;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      transition: box-shadow 0.15s, border-color 0.15s;
+    }
+    .photo-card.is-cover {
+      border: 2px solid var(--brand-green);
+      box-shadow: 0 0 0 3px rgba(22, 122, 59, 0.12);
+    }
+    .photo-card.is-editing-mosaic {
+      border: 2px solid var(--brand-orange);
+      box-shadow: 0 0 0 3px rgba(227, 73, 39, 0.14);
+    }
+
+    .photo-thumb-wrap {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 3 / 2;
+      background-color: #e5e7eb;
+      overflow: hidden;
+    }
+    .photo-thumb-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .photo-index-badge {
+      position: absolute;
+      top: 6px;
+      left: 6px;
+      background-color: rgba(17, 24, 39, 0.8);
+      color: #ffffff;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 999px;
+    }
+    .photo-cover-badge {
+      position: absolute;
+      top: 6px;
+      right: 6px;
+      background-color: var(--brand-green);
+      color: #ffffff;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 999px;
+    }
+    .photo-mosaic-badge {
+      position: absolute;
+      bottom: 6px;
+      right: 6px;
+      background-color: rgba(227, 73, 39, 0.92);
+      color: #ffffff;
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 4px;
+    }
+
+    .photo-card-body {
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .photo-controls-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+    }
+
+    .photo-check-label {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-primary);
+      cursor: pointer;
+    }
+    .photo-check-label input[type="checkbox"] {
+      width: 15px;
+      height: 15px;
+      accent-color: var(--brand-orange);
+      cursor: pointer;
+    }
+
+    .photo-caption-input {
+      font-size: 12.5px !important;
+      padding: 7px 9px !important;
+      min-height: 54px !important;
+      background-color: #fbfcfe !important;
+    }
+
+    /* Draft & Hashtags */
+    .output-box {
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 12px;
+      background-color: #fbfcfe;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .output-box-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .output-box-title { font-size: 13px; font-weight: 800; color: var(--text-primary); }
+
+    .tone-pill-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+    .tone-pill {
+      padding: 5px 10px;
+      font-size: 12px;
+      font-weight: 700;
+      border-radius: 999px;
+      border: 1px solid var(--border-strong);
+      background-color: #ffffff;
+    }
+    .tone-pill.active {
+      background-color: var(--accent-soft);
+      border-color: var(--brand-green);
+      color: var(--brand-green);
+    }
+
+    .hashtag-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .hashtag-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 9px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      background-color: #eef2f7;
+      color: #1f2937;
+      border: 1px solid #d5dde8;
+      cursor: pointer;
+    }
+    .hashtag-chip.selected {
+      background-color: var(--accent-soft);
+      color: var(--brand-green);
+      border-color: #a3d9b4;
+    }
+
+    .checklist-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px 12px;
+    }
+    @media (max-width: 680px) {
+      .checklist-grid { grid-template-columns: 1fr; }
+    }
+    .checklist-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 6px;
+      font-size: 12px;
+      color: var(--text-secondary);
+      cursor: pointer;
+    }
+    .checklist-item input {
+      margin-top: 2px;
+      width: 14px;
+      height: 14px;
+      accent-color: var(--brand-green);
+      flex-shrink: 0;
+    }
+
+    /* Final CTA Bar */
+    .publish-cta-box {
+      background: linear-gradient(135deg, #eaf6ee 0%, #eff8fb 100%);
+      border: 2px solid var(--brand-green);
+      border-radius: var(--radius-md);
+      padding: 16px 18px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    /* Right Studio Tabs & Controls */
+    .studio-tabs {
+      display: grid;
+      grid-template-columns: 1.15fr 0.95fr 0.9fr;
+      background-color: var(--bg-subtle);
+      border-bottom: 1px solid var(--border);
+    }
+    .studio-tab {
+      border: none;
+      border-radius: 0;
+      background-color: transparent;
+      padding: 12px 10px;
+      font-size: 12.5px;
+      font-weight: 800;
+      color: var(--text-secondary);
+      border-bottom: 3px solid transparent;
+    }
+    .studio-tab.active {
+      background-color: #ffffff;
+      color: var(--brand-green);
+      border-bottom-color: var(--brand-green);
+    }
+
+    .palette-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 11px 16px;
+      border-bottom: 1px solid var(--border);
+      background-color: #ffffff;
+    }
+    .palette-swatches { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .swatch-btn {
+      padding: 5px 10px;
+      border-radius: 999px;
+      border: 2px solid transparent;
+      font-size: 12px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background-color: #f8fafc;
+    }
+    .swatch-btn.active {
+      border-color: #111827;
+      background-color: #ffffff;
+      box-shadow: var(--shadow-sm);
+    }
+    .swatch-dot {
+      width: 13px;
+      height: 13px;
+      border-radius: 999px;
+      border: 1px solid rgba(0, 0, 0, 0.15);
+      display: inline-block;
+    }
+
+    .studio-pane {
+      padding: 15px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .canvas-stage {
+      background-color: #e9edf3;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      user-select: none;
+    }
+    .canvas-stage.scrollable-preview {
+      max-height: 620px;
+      overflow-y: auto;
+      align-items: flex-start;
+    }
+    .canvas-stage canvas {
+      max-width: 100%;
+      width: auto;
+      height: auto;
+      border-radius: 6px;
+      box-shadow: var(--shadow-md);
+      background-color: #ffffff;
+    }
+    .canvas-stage.draggable canvas {
+      max-height: 500px;
+      cursor: grab;
+      touch-action: none;
+    }
+    .canvas-stage.draggable canvas:active { cursor: grabbing; }
+
+    /* Right-Pane Enlarged Mosaic Editor */
+    .mosaic-editor-panel {
+      background-color: #fff7f4;
+      border-top: 3px solid var(--brand-orange);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .mosaic-canvas-wrap {
+      background-color: #111827;
+      border-radius: 8px;
+      overflow: hidden;
+      display: flex;
+      justify-content: center;
+    }
+    .mosaic-canvas-wrap canvas {
+      display: block;
+      max-width: 100%;
+      width: auto;
+      height: auto;
+      cursor: crosshair;
+      touch-action: none;
+    }
+
+    .transform-panel {
+      background-color: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .slider-row {
+      display: grid;
+      grid-template-columns: 74px 1fr 48px;
+      align-items: center;
+      gap: 10px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-secondary);
+    }
+    .slider-row input[type="range"] { width: 100%; accent-color: var(--brand-green); cursor: pointer; }
+
+    .slide-strip { display: flex; align-items: center; gap: 6px; overflow-x: auto; padding-bottom: 4px; }
+    .slide-pill {
+      padding: 6px 10px;
+      font-size: 12px;
+      font-weight: 700;
+      border-radius: 6px;
+      border: 1px solid var(--border-strong);
+      background-color: #ffffff;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .slide-pill.active {
+      background-color: var(--brand-green);
+      border-color: var(--brand-green);
+      color: #ffffff;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 22px;
+      left: 50%;
+      transform: translateX(-50%) translateY(16px);
+      background-color: #111827;
+      color: #ffffff;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      box-shadow: var(--shadow-md);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s, transform 0.2s;
+      z-index: 200;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <!-- 상단 기관 브랜드 헤더 (강동종합사회복지관_Color_2 공식 심볼) -->
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="brand-lockup">
+        <svg width="46" height="40" viewBox="0 0 120 104" aria-label="강동종합사회복지관 심볼" role="img">
+          <polygon points="60,4 54,18 66,18" fill="#E34927" />
+          <polygon points="36,11 36,25 47,20" fill="#E34927" />
+          <polygon points="84,11 73,20 84,25" fill="#E34927" />
+          <polygon points="18,28 24,41 32,33" fill="#E34927" />
+          <polygon points="102,28 88,33 96,41" fill="#E34927" />
+          <polygon points="60,19 49,31 71,31" fill="#E34927" />
+          <circle cx="60" cy="40" r="14" fill="#E34927" />
+          <path d="M12,68 Q40,34 72,56 Q94,44 108,68 Z" fill="#167A3B" />
+          <path d="M10,77 Q35,69 60,77 T110,77" fill="none" stroke="#31A1C0" stroke-width="6.5" stroke-linecap="round" />
+          <path d="M14,91 Q37,83 60,91 T106,91" fill="none" stroke="#31A1C0" stroke-width="6.5" stroke-linecap="round" />
+        </svg>
+        <div class="brand-titles">
+          <span class="brand-sub">강동구립 · 사회복지법인 기아대책</span>
+          <span class="brand-main">
+            강동종합사회복지관 홍보 소식 작성 도우미
+            <span class="app-badge">반자동 원클릭 JPG 생성</span>
+          </span>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <span class="status-pill">100% 브라우저 처리 · 외부 전송 없음</span>
+        <button type="button" class="btn-sm" id="btnResetAll">전체 초기화</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="main-container">
+    <!-- 좌측: 현장 실무자 입력·사진·초안·게시물 생성 -->
+    <section class="left-column">
+      <!-- 1단계: 사업 기본 정보 & 핵심 활동 메모 -->
+      <article class="step-card">
+        <div class="step-header">
+          <h2 class="step-title"><span class="step-num">1</span> 사업 기본 정보 &amp; 핵심 활동 내용</h2>
+          <span class="hint-text">입력 내용은 우측 레이아웃에 실시간 반영됩니다</span>
+        </div>
+        <div class="step-body">
+          <div class="preset-bar">
+            <span class="preset-bar-label">자주 쓰는 팀·장소 기본값 (내 PC 저장)</span>
+            <div style="display:flex; gap:6px; flex-wrap:wrap;">
+              <button type="button" class="btn-sm" id="btnSavePreset">기본값 저장</button>
+              <button type="button" class="btn-sm" id="btnLoadPreset">불러오기</button>
+              <button type="button" class="btn-sm btn-danger-outline" id="btnClearPreset">삭제</button>
+            </div>
+          </div>
+
+          <div class="form-grid-2">
+            <div class="field">
+              <label for="programName">
+                프로그램명
+                <span class="req-tag">필수</span>
+              </label>
+              <input type="text" id="programName" list="programNameList" placeholder="예: 유아 창의미술 / 청춘 캠퍼스" />
+              <datalist id="programNameList"></datalist>
+            </div>
+
+            <div class="field">
+              <label for="categorySelect">
+                사업분류 (드롭다운)
+                <span class="req-tag">필수</span>
+              </label>
+              <select id="categorySelect"></select>
+              <input type="text" id="categoryCustom" class="hidden" placeholder="사업분류를 직접 입력하세요" />
+            </div>
+          </div>
+
+          <div class="form-grid-3">
+            <div class="field">
+              <label for="eventDate">진행 일자</label>
+              <input type="date" id="eventDate" />
+            </div>
+            <div class="field">
+              <label for="eventLocation">진행 장소</label>
+              <input type="text" id="eventLocation" placeholder="예: 복지관 3층 강당" />
+            </div>
+            <div class="field">
+              <label for="participantCount">참여 인원</label>
+              <input type="text" id="participantCount" placeholder="예: 지역 아동 18명" />
+            </div>
+          </div>
+
+          <div class="form-grid-2">
+            <div class="field">
+              <label for="contentType">콘텐츠 유형 (가이드 문체)</label>
+              <select id="contentType">
+                <option value="A">A. 프로그램·교육 활동</option>
+                <option value="B">B. 지역행사·주민모임</option>
+                <option value="C">C. 후원·나눔</option>
+                <option value="D">D. 자원봉사</option>
+                <option value="E">E. 지역기관 협력</option>
+                <option value="F">F. 사업 마무리·성과</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="participantGroup">참여 대상 (선택)</label>
+              <input type="text" id="participantGroup" placeholder="예: 지역 어르신, 유아 및 보호자" />
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="activityMemo">
+              핵심 활동 메모
+              <span class="req-tag">필수 · 사실 기반</span>
+            </label>
+            <textarea id="activityMemo" rows="4" placeholder="예:&#10;- 친환경 종이접시와 색지로 겨울 마을을 함께 만들었음&#10;- 아이들이 자신의 작품을 친구들에게 소개하며 이야기를 나눔&#10;- 다음 주에는 완성한 작품을 로비에 함께 전시할 예정임"></textarea>
+            <p class="hint-text" style="color:#167a3b; font-weight:700;">
+              💡 AI가 없는 내용을 지어내지 않도록 오늘 있었던 사실만 간단히 적습니다.
+            </p>
+          </div>
+
+          <details class="optional-facts">
+            <summary>+ 추가 확인 정보 (참여자 실제 발언, 후원·협력처, 담당팀·문의처, 향후 계획)</summary>
+            <div class="form-grid-2" style="margin-bottom:10px;">
+              <div class="field">
+                <label for="partnerInfo">협력·후원 기관/봉사단</label>
+                <input type="text" id="partnerInfo" placeholder="확인된 공식 명칭만 입력" />
+              </div>
+              <div class="field">
+                <label for="departmentContact">담당팀 · 문의처</label>
+                <input type="text" id="departmentContact" placeholder="예: 사업지원2팀 (02-476-7880)" />
+              </div>
+            </div>
+            <div class="form-grid-2">
+              <div class="field">
+                <label for="verifiedQuotes">확인된 참여자 반응·실제 발언</label>
+                <textarea id="verifiedQuotes" rows="2" placeholder="실제 기록된 발언만 입력"></textarea>
+              </div>
+              <div class="field">
+                <label for="futurePlan">후속·향후 계획</label>
+                <textarea id="futurePlan" rows="2" placeholder="확정된 다음 일정이 있을 때만 입력"></textarea>
+              </div>
+            </div>
+          </details>
+
+          <div id="step1GuardrailMsg" class="alert-box alert-danger hidden" role="alert"></div>
+        </div>
+      </article>
+
+      <!-- 2단계: 활동 사진 첨부, 초상권 모자이크, 사진 하단 관련 내용 작성 -->
+      <article class="step-card">
+        <div class="step-header">
+          <h2 class="step-title"><span class="step-num">2</span> 활동 사진 첨부 &amp; 초상권 보호 (최대 10장)</h2>
+          <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
+            <span class="hint-text" id="photoCountLabel">0 / 10장</span>
+            <button type="button" class="btn-sm" id="btnAutoFillCaptions" disabled title="핵심 활동 메모 각 줄을 사진 하단 설명에 채웁니다">메모로 설명 채우기</button>
+            <button type="button" class="btn-sm btn-primary" id="btnDownloadAllPhotos" disabled>보정 사진 저장</button>
+          </div>
+        </div>
+        <div class="step-body">
+          <div class="dropzone" id="photoDropzone" tabindex="0" role="button" aria-label="활동 사진 첨부 영역">
+            <input type="file" id="photoInput" accept="image/*" multiple class="hidden" />
+            <div style="font-weight:800; font-size:14px; margin-bottom:4px;">클릭하거나 활동 사진을 여기로 끌어다 놓으세요 (최대 10장)</div>
+            <div class="hint-text">올리자마자 브라우저 안에서 홈페이지 표준 비율(3:2, 1200×800px)로 자동 크롭됩니다.</div>
+          </div>
+
+          <div id="photoWarnMsg" class="alert-box alert-warn hidden"></div>
+          <div id="photoGrid" class="photo-grid"></div>
+        </div>
+      </article>
+
+      <!-- 3단계: 활동 초안 확인, 말투 다듬기, 자동 추천 해시태그 -->
+      <article class="step-card">
+        <div class="step-header">
+          <h2 class="step-title"><span class="step-num">3</span> 활동 초안 확인 · 말투 다듬기 · 해시태그</h2>
+          <div style="display:flex; gap:6px; flex-wrap:wrap;">
+            <button type="button" class="btn-primary" id="btnGenerateDraft">활동 초안 생성</button>
+            <button type="button" class="btn-sm" id="btnCopyAiPrompt">AI 요청문 복사</button>
+          </div>
+        </div>
+        <div class="step-body">
+          <div id="draftOverwriteNotice" class="alert-box alert-warn hidden">
+            <span>직접 수정한 본문이 있습니다. 다시 생성하면 수정 내용이 덮어씌워집니다.</span>
+            <button type="button" class="btn-sm btn-orange" id="btnConfirmOverwrite">덮어쓰고 생성</button>
+            <button type="button" class="btn-sm" id="btnCancelOverwrite">취소</button>
+          </div>
+
+          <div class="field">
+            <label for="postTitle">게시글 제목 ([소식] 가이드 표준)</label>
+            <input type="text" id="postTitle" placeholder="[소식] 프로그램명 – 활동 핵심" />
+          </div>
+
+          <div class="output-box">
+            <div class="output-box-header">
+              <span class="output-box-title">활동 본문 초안 (KDSWC_Story_Content_Guide.md 기반)</span>
+              <div style="display:flex; gap:6px; align-items:center;">
+                <span class="hint-text" id="homepageCharCount">0자</span>
+                <button type="button" class="btn-sm btn-blue" id="btnCopyHomepage">제목·본문 복사</button>
+              </div>
+            </div>
+
+            <!-- 말투 다듬기 프리셋 버튼 -->
+            <div class="tone-pill-bar">
+              <span style="font-size:12px; font-weight:800; color:var(--text-secondary);">말투 다듬기:</span>
+              <button type="button" class="tone-pill active" data-style="story">기본 이야기체 (공식+친근)</button>
+              <button type="button" class="tone-pill" data-style="warm">더 따뜻·다정하게</button>
+              <button type="button" class="tone-pill" data-style="concise">간결·담백하게</button>
+            </div>
+
+            <textarea id="homepageBody" rows="8" placeholder="1단계에서 핵심 활동 메모를 적고 ‘활동 초안 생성’ 또는 하단 ‘게시물 생성’을 누르면 따뜻한 복지관 문체로 본문이 채워집니다."></textarea>
+          </div>
+
+          <!-- 자동 추천 해시태그 -->
+          <div class="output-box">
+            <div class="output-box-header">
+              <span class="output-box-title">자동 추천 해시태그 (통합 JPG 및 인스타 연동)</span>
+              <button type="button" class="btn-sm" id="btnCopyHashtags">해시태그 복사</button>
+            </div>
+            <div class="hashtag-chips" id="hashtagChips"></div>
+            <input type="text" id="hashtagCustomInput" placeholder="추가 해시태그 입력 후 Enter (예: #강동구복지관 #어린이프로그램)" />
+          </div>
+
+          <!-- 인스타 캡션 (접이식/보조) -->
+          <details class="optional-facts">
+            <summary>+ 인스타그램용 캡션 확인 및 복사</summary>
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px; gap:6px; flex-wrap:wrap;">
+              <button type="button" class="btn-sm" id="btnSyncInsta">🔄 본문으로 캡션 갱신</button>
+              <button type="button" class="btn-sm btn-blue" id="btnCopyInsta">인스타 캡션 복사</button>
+            </div>
+            <textarea id="instaCaption" rows="5" placeholder="인스타그램 업로드용 캡션이 생성됩니다."></textarea>
+          </details>
+
+          <div id="reviewNeededBox" class="alert-box alert-info hidden" style="flex-direction:column; gap:4px;">
+            <strong>확인 필요 항목 (게시용 본문과 분리됨)</strong>
+            <ul id="reviewNeededList" style="margin:4px 0 0 18px; padding:0;"></ul>
+          </div>
+
+          <div class="output-box">
+            <div class="output-box-header">
+              <span class="output-box-title">최종 게시 전 검수 체크리스트</span>
+              <span class="hint-text" id="checklistStatus">0 / 6 확인</span>
+            </div>
+            <div class="checklist-grid" id="checklistContainer"></div>
+          </div>
+        </div>
+      </article>
+
+      <!-- 최종 원클릭 게시물 생성 CTA -->
+      <div class="publish-cta-box">
+        <div>
+          <div style="font-size:15px; font-weight:800; color:#111827;">작성이 모두 끝났나요?</div>
+          <div class="hint-text" style="color:#374151;">본문·사진·하단 설명·해시태그를 <strong>하나의 통합 레이아웃(JPG)</strong>으로 자동 조판합니다.</div>
+        </div>
+        <button type="button" class="btn-primary btn-lg" id="btnPublishAll">✨ 게시물 생성 (통합 JPG 만들기)</button>
+      </div>
+    </section>
+
+    <!-- 우측: 확대 모자이크 편집 패널(활성 시 자동 전환) + 실시간 레이아웃 조판 & 다운로드 -->
+    <aside class="right-column">
+      <article class="step-card">
+        <div class="step-header">
+          <h2 class="step-title"><span class="step-num">4</span> <span id="rightPanelTitle">실시간 결과물 조판 및 다운로드</span></h2>
+          <span class="hint-text" id="rightPanelSubtitle">홈페이지 업로드용 JPG 즉시 저장</span>
+        </div>
+
+        <!-- [초상권 모자이크 편집 패널] 사진 하단 [✓] 초상권 모자이크 필요 체크 시 우측에 자동 열림 -->
+        <div id="mosaicEditorPanel" class="mosaic-editor-panel hidden">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+            <div>
+              <strong style="font-size:14.5px; color:#9a3412;" id="mosaicEditingLabel">2번째 사진 · 얼굴 모자이크 편집 중</strong>
+              <div class="hint-text">아래 확대 캔버스에서 얼굴 부분만 마우스(또는 터치)로 살짝 드래그하세요. 나머지 배경과 모습은 그대로 유지됩니다.</div>
+            </div>
+            <button type="button" class="btn-sm btn-primary" id="btnDoneMosaic">✓ 편집 완료 · 레이아웃 보기</button>
+          </div>
+
+          <div class="mosaic-canvas-wrap">
+            <canvas id="mosaicEditorCanvas" width="1200" height="800" aria-label="확대 얼굴 모자이크 편집 캔버스"></canvas>
+          </div>
+
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+            <div style="display:flex; gap:6px; flex-wrap:wrap;">
+              <button type="button" class="btn-sm" id="btnUndoMosaic">이전 영역 취소</button>
+              <button type="button" class="btn-sm btn-danger-outline" id="btnClearMosaic">↺ 모자이크 초기화</button>
+            </div>
+            <span class="hint-text" id="mosaicBoxCountLabel">지정된 모자이크 영역: 0곳</span>
+          </div>
+        </div>
+
+        <!-- [일반 결과물 스튜디오] -->
+        <div id="studioMainArea">
+          <div class="studio-tabs" role="tablist">
+            <button type="button" class="studio-tab active" role="tab" aria-selected="true" data-tab="unified">
+              1. 통합 게시물 (JPG)
+            </button>
+            <button type="button" class="studio-tab" role="tab" aria-selected="false" data-tab="thumbnail">
+              2. 대표 썸네일 (1200×800)
+            </button>
+            <button type="button" class="studio-tab" role="tab" aria-selected="false" data-tab="cardnews">
+              3. 인스타 카드뉴스
+            </button>
+          </div>
+
+          <!-- 공통 브랜드 컬러 팔레트 -->
+          <div class="palette-row">
+            <span style="font-size:12px; font-weight:800; color:var(--text-secondary);">브랜드 컬러</span>
+            <div class="palette-swatches">
+              <button type="button" class="swatch-btn active" data-color="green"><span class="swatch-dot" style="background:#167A3B;"></span> Green</button>
+              <button type="button" class="swatch-btn" data-color="orange"><span class="swatch-dot" style="background:#E34927;"></span> Orange</button>
+              <button type="button" class="swatch-btn" data-color="yellow"><span class="swatch-dot" style="background:#FDD835;"></span> Yellow</button>
+              <button type="button" class="swatch-btn" data-color="blue"><span class="swatch-dot" style="background:#31A1C0;"></span> Blue</button>
+            </div>
+          </div>
+
+          <!-- ① 통합 게시물 (단일 JPG 레이아웃) -->
+          <div class="studio-pane" id="paneUnified">
+            <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px;">
+              <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+                <span style="font-size:12px; font-weight:800; color:var(--text-secondary);">사진 배치:</span>
+                <button type="button" class="btn-sm btn-primary" data-layout="single">1열 크게 (사진+하단글)</button>
+                <button type="button" class="btn-sm" data-layout="grid2">2열 격자</button>
+                <button type="button" class="btn-sm" data-layout="heroGrid">대표+2열</button>
+              </div>
+              <span class="hint-text" id="unifiedSizeLabel">1200 × 자동 px (JPG)</span>
+            </div>
+
+            <div class="canvas-stage scrollable-preview">
+              <canvas id="unifiedPostCanvas" width="1200" height="1400" aria-label="통합 게시물 JPG 미리보기"></canvas>
+            </div>
+
+            <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px;">
+              <button type="button" class="btn-blue" id="btnCopyHomepageFromStudio">홈페이지 글 복사</button>
+              <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                <button type="button" class="btn-primary btn-lg" style="padding:10px 18px; font-size:14px;" id="btnDownloadUnifiedJpg">
+                  ⬇ 통합 게시물 JPG 다운로드
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- ② 홈페이지 대표 썸네일 (1200×800) -->
+          <div class="studio-pane hidden" id="paneThumbnail">
+            <div class="form-grid-2">
+              <div class="field">
+                <label for="thumbBadgeText">우측 상단 뱃지 (사업분류)</label>
+                <input type="text" id="thumbBadgeText" placeholder="사업분류" />
+              </div>
+              <div class="field">
+                <label for="thumbSubtitleText">좌측 소제목 (프로그램명)</label>
+                <input type="text" id="thumbSubtitleText" placeholder="프로그램명" />
+              </div>
+            </div>
+            <div class="field">
+              <label for="thumbMainTitle">썸네일 메인 제목</label>
+              <input type="text" id="thumbMainTitle" placeholder="대표 썸네일 제목" />
+            </div>
+
+            <div class="canvas-stage draggable">
+              <canvas id="thumbnailCanvas" width="1200" height="800" aria-label="홈페이지 대표 썸네일 미리보기"></canvas>
+            </div>
+
+            <div class="transform-panel">
+              <div style="display:flex; justify-content:space-between; align-items:center;">
+                <span style="font-size:12px; font-weight:800;">하단 사진 구도 조절 (드래그 가능)</span>
+                <button type="button" class="btn-sm" id="btnResetThumbTransform">↺ 위치 초기화</button>
+              </div>
+              <div class="slider-row"><span>좌우 이동</span><input type="range" id="thumbOffsetX" min="-400" max="400" value="0" /><span id="thumbOffsetXVal">0px</span></div>
+              <div class="slider-row"><span>상하 이동</span><input type="range" id="thumbOffsetY" min="-300" max="300" value="0" /><span id="thumbOffsetYVal">0px</span></div>
+              <div class="slider-row"><span>확대 (줌)</span><input type="range" id="thumbZoom" min="100" max="240" value="100" /><span id="thumbZoomVal">100%</span></div>
+            </div>
+
+            <div style="display:flex; justify-content:flex-end; gap:8px;">
+              <button type="button" class="btn-sm" id="btnSaveThumbnailJpg">썸네일 JPG 저장</button>
+              <button type="button" class="btn-primary" id="btnSaveThumbnailPng">썸네일 PNG 저장</button>
+            </div>
+          </div>
+
+          <!-- ③ 인스타 카드뉴스 (1:1 / 4:5) -->
+          <div class="studio-pane hidden" id="paneCardNews">
+            <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px;">
+              <div style="display:flex; align-items:center; gap:6px;">
+                <span style="font-size:12px; font-weight:800;">비율:</span>
+                <button type="button" class="btn-sm btn-primary" id="btnRatio1x1">1:1 (1080×1080)</button>
+                <button type="button" class="btn-sm" id="btnRatio4x5">4:5 (1080×1350)</button>
+              </div>
+              <div style="display:flex; align-items:center; gap:6px;">
+                <button type="button" class="btn-sm" id="btnRebuildCards">자동 재구성</button>
+                <button type="button" class="btn-sm" id="btnAddCardSlide">+ 추가</button>
+                <button type="button" class="btn-sm btn-danger-outline" id="btnDeleteCardSlide">삭제</button>
+              </div>
+            </div>
+
+            <div class="slide-strip" id="cardSlideStrip"></div>
+
+            <div class="form-grid-2">
+              <div class="field">
+                <label for="cardSlideTitle">슬라이드 제목</label>
+                <input type="text" id="cardSlideTitle" />
+              </div>
+              <div class="field">
+                <label for="cardSlidePhotoSelect">연결 사진</label>
+                <select id="cardSlidePhotoSelect"></select>
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="cardSlideBody">
+                슬라이드 본문
+                <span class="hint-text" id="cardOverflowWarn" style="color:var(--danger); font-weight:700;"></span>
+              </label>
+              <textarea id="cardSlideBody" rows="2"></textarea>
+            </div>
+
+            <div class="canvas-stage draggable">
+              <canvas id="cardNewsCanvas" width="1080" height="1080" aria-label="인스타 카드뉴스 미리보기"></canvas>
+            </div>
+
+            <div class="transform-panel" id="cardPhotoTransformPanel">
+              <div style="display:flex; justify-content:space-between; align-items:center;">
+                <span style="font-size:12px; font-weight:800;">슬라이드 사진 위치·확대 (드래그 가능)</span>
+                <button type="button" class="btn-sm" id="btnResetCardTransform">↺ 위치 초기화</button>
+              </div>
+              <div class="slider-row"><span>좌우 이동</span><input type="range" id="cardOffsetX" min="-400" max="400" value="0" /><span id="cardOffsetXVal">0px</span></div>
+              <div class="slider-row"><span>상하 이동</span><input type="range" id="cardOffsetY" min="-400" max="400" value="0" /><span id="cardOffsetYVal">0px</span></div>
+              <div class="slider-row"><span>확대 (줌)</span><input type="range" id="cardZoom" min="100" max="240" value="100" /><span id="cardZoomVal">100%</span></div>
+            </div>
+
+            <div style="display:flex; flex-wrap:wrap; justify-content:flex-end; gap:8px;">
+              <button type="button" class="btn-blue" id="btnSaveCurrentCardPng">현재 카드 1장 저장</button>
+              <button type="button" class="btn-primary" id="btnSaveAllCardsPng">카드뉴스 전체 PNG 저장</button>
+            </div>
+          </div>
+        </div>
+      </article>
+    </aside>
+  </main>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (() => {
+      "use strict";
+
+      /* =========================================================
+       * 1. 기관 표준 상수 및 데이터 정의
+       * ========================================================= */
+      const PROGRAM_SUGGESTIONS = [
+        "유아발레교실",
+        "유아 K-POP댄스",
+        "유아 창의미술",
+        "셔플댄스(초급·중급반)",
+        "벨리댄스",
+        "성인통기타",
+        "라인댄스",
+        "청춘 캠퍼스 한글교실",
+        "청춘 캠퍼스 영어교실",
+        "청춘 캠퍼스 디지털 역량 교육",
+        "맷돌체조",
+        "실버요가",
+        "노래교실",
+        "강동구 마을축제·주민모임",
+        "따뜻한 나눔·후원 전달식",
+        "지역사회 자원봉사단 활동",
+        "지역 유관기관 협력 네트워크"
+      ];
+
+      const BUSINESS_CATEGORIES = [
+        { value: "아동·청소년", tone: "child", label: "아동·청소년" },
+        { value: "어르신·노인", tone: "senior", label: "어르신·노인" },
+        { value: "노인대학(청춘캠퍼스)", tone: "senior", label: "노인대학(청춘캠퍼스)" },
+        { value: "사회교육", tone: "general", label: "사회교육" },
+        { value: "공동체·나눔", tone: "community", label: "공동체·나눔" },
+        { value: "지역사회조직", tone: "community", label: "지역사회조직" },
+        { value: "가족기능강화", tone: "general", label: "가족기능강화" },
+        { value: "사례관리", tone: "general", label: "사례관리" },
+        { value: "후원·나눔", tone: "community", label: "후원·나눔" },
+        { value: "자원봉사", tone: "community", label: "자원봉사" },
+        { value: "푸드뱅크·마켓", tone: "community", label: "푸드뱅크·마켓" },
+        { value: "장애인복지", tone: "general", label: "장애인복지" },
+        { value: "지역기관 협력", tone: "community", label: "지역기관 협력" },
+        { value: "절기·특별행사", tone: "community", label: "절기·특별행사" },
+        { value: "홍보·캠페인", tone: "general", label: "홍보·캠페인" },
+        { value: "시설·운영소식", tone: "general", label: "시설·운영소식" },
+        { value: "일반", tone: "general", label: "일반" },
+        { value: "__custom__", tone: "general", label: "직접 입력..." }
+      ];
+
+      const BRAND_PALETTES = {
+        green:  { name: "Green",  hex: "#167A3B", textOnBg: "#FFFFFF", badgeBg: "rgba(255,255,255,0.22)", badgeText: "#FFFFFF", softBg: "#EAF6EE", accentText: "#167A3B" },
+        orange: { name: "Orange", hex: "#E34927", textOnBg: "#FFFFFF", badgeBg: "rgba(255,255,255,0.22)", badgeText: "#FFFFFF", softBg: "#FDF0EC", accentText: "#C83D1E" },
+        yellow: { name: "Yellow", hex: "#FDD835", textOnBg: "#111827", badgeBg: "rgba(17,24,39,0.12)",    badgeText: "#111827", softBg: "#FEFBE8", accentText: "#9A7400" },
+        blue:   { name: "Blue",   hex: "#31A1C0", textOnBg: "#FFFFFF", badgeBg: "rgba(255,255,255,0.22)", badgeText: "#FFFFFF", softBg: "#ECF7FA", accentText: "#217B95" }
+      };
+
+      const DEFAULT_HASHTAGS = ["#강동종합사회복지관", "#기아대책", "#감사드림"];
+
+      const CHECKLIST_ITEMS = [
+        "기관명·사업명·일시·장소·인원 사실 일치 확인",
+        "참여자를 활동의 주체로 존중하는 표현 점검",
+        "미확인 수치·감정·가상 인용 없음 확인",
+        "개인정보 식별 정보 및 민감정보 제거",
+        "초상권 모자이크 및 사진 공개 동의 확인",
+        "최종 게시 전 담당자 내용 승인 완료"
+      ];
+
+      const STORAGE_KEY = "kdswc_story_helper_preset_v2";
+
+      /* =========================================================
+       * 2. 중앙 상태
+       * ========================================================= */
+      const state = {
+        themeColor: "green",
+        activeTab: "unified", // "unified" | "thumbnail" | "cardnews"
+        unifiedLayout: "single", // "single" | "grid2" | "heroGrid"
+        toneStyle: "story", // "story" | "warm" | "concise"
+        photos: [], // { id, name, caption, baseCanvas, displayDataUrl, displayImg, mosaicRects, mosaicEnabled, consentChecked }
+        coverPhotoId: null,
+        editingMosaicPhotoId: null,
+        selectedHashtags: [...DEFAULT_HASHTAGS, "#강동구", "#복지관이야기"],
+        customHashtags: [],
+        draftGeneratedOnce: false,
+        homepageEditedManually: false,
+        thumbTransform: { x: 0, y: 0, zoom: 100 },
+        cardRatio: "1:1",
+        cardSlides: [],
+        activeCardIndex: 0,
+        checklist: new Array(CHECKLIST_ITEMS.length).fill(false)
+      };
+
+      /* =========================================================
+       * 3. DOM & 한국어 유틸리티
+       * ========================================================= */
+      const $ = (id) => document.getElementById(id);
+
+      function showToast(msg) {
+        const el = $("toast");
+        el.textContent = msg;
+        el.classList.add("show");
+        clearTimeout(showToast._timer);
+        showToast._timer = setTimeout(() => el.classList.remove("show"), 2700);
+      }
+
+      function getTodayISO() {
+        const now = new Date();
+        return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
+      }
+
+      function formatKoreanDate(isoDate) {
+        if (!isoDate) return "";
+        const [y, m, d] = isoDate.split("-").map(Number);
+        if (!y || !m || !d) return isoDate;
+        const dt = new Date(y, m - 1, d);
+        const days = ["일", "월", "화", "수", "목", "금", "토"];
+        return `${y}년 ${m}월 ${d}일(${days[dt.getDay()]})`;
+      }
+
+      function getSeasonLead(isoDate) {
+        if (!isoDate) return "";
+        const month = Number(isoDate.split("-")[1]);
+        if (month >= 3 && month <= 5) return "따스한 봄기운이 감도는 가운데,";
+        if (month >= 6 && month <= 8) return "싱그러운 여름날,";
+        if (month >= 9 && month <= 11) return "선선한 바람이 반가운 계절,";
+        return "찬 바람 속에서도 온기가 전해지는 겨울날,";
+      }
+
+      function hasBatchim(text) {
+        const cleaned = String(text || "").replace(/["'”’)\]\s]+$/g, "");
+        if (!cleaned) return false;
+        const code = cleaned.charCodeAt(cleaned.length - 1);
+        if (code >= 0xac00 && code <= 0xd7a3) return (code - 0xac00) % 28 !== 0;
+        return /[013678lmnrLMNR]/.test(cleaned[cleaned.length - 1]);
+      }
+
+      function josa(word, pair) {
+        const [withB, withoutB] = pair.split("/");
+        return `${word}${hasBatchim(word) ? withB : withoutB}`;
+      }
+
+      function getCategoryValue() {
+        const sel = $("categorySelect").value;
+        if (sel === "__custom__") return $("categoryCustom").value.trim() || "일반";
+        return sel;
+      }
+
+      function getCategoryTone() {
+        const sel = $("categorySelect").value;
+        const found = BUSINESS_CATEGORIES.find((c) => c.value === sel);
+        if (found) return found.tone;
+        const custom = ($("categoryCustom").value || "").trim();
+        if (/아동|청소년|유아|어린이/.test(custom)) return "child";
+        if (/어르신|노인|실버|청춘/.test(custom)) return "senior";
+        if (/공동체|나눔|후원|봉사|마을|축제|협력/.test(custom)) return "community";
+        return "general";
+      }
+
+      function getFormData() {
+        return {
+          programName: $("programName").value.trim(),
+          category: getCategoryValue(),
+          tone: getCategoryTone(),
+          contentType: $("contentType").value,
+          eventDate: $("eventDate").value,
+          location: $("eventLocation").value.trim(),
+          participantGroup: $("participantGroup").value.trim(),
+          participantCount: $("participantCount").value.trim(),
+          memo: $("activityMemo").value.trim(),
+          partnerInfo: $("partnerInfo").value.trim(),
+          departmentContact: $("departmentContact").value.trim(),
+          quotes: $("verifiedQuotes").value.trim(),
+          futurePlan: $("futurePlan").value.trim()
+        };
+      }
+
+      function parseMemoLines(memo) {
+        return memo
+          .split(/\r?\n/)
+          .map((line) => line.replace(/^[-•*·\d.)\s]+/, "").trim())
+          .filter(Boolean);
+      }
+
+      function createSafeFilename(prefix, ext) {
+        const prog = ($("programName").value.trim() || "복지관이야기").replace(/[\\/:*?"<>|\s]+/g, "_");
+        const date = ($("eventDate").value || getTodayISO()).replace(/-/g, "");
+        return `${date}_${prog}_${prefix}.${ext}`;
+      }
+
+      function downloadDataUrl(dataUrl, filename) {
+        const a = document.createElement("a");
+        a.href = dataUrl;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+      }
+
+      /* =========================================================
+       * 4. 로컬 프리셋 저장 (localStorage)
+       * ========================================================= */
+      function savePreset() {
+        const payload = {
+          programName: $("programName").value.trim(),
+          categorySelect: $("categorySelect").value,
+          categoryCustom: $("categoryCustom").value.trim(),
+          location: $("eventLocation").value.trim(),
+          departmentContact: $("departmentContact").value.trim()
+        };
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+          showToast("현재 기본값(프로그램·장소·담당팀)을 이 PC에 저장했습니다.");
+        } catch {
+          showToast("저장 공간 접근이 제한되어 저장하지 못했습니다.");
+        }
+      }
+
+      function loadPreset(silent = false) {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) {
+            if (!silent) showToast("저장된 기본값이 없습니다.");
+            return;
+          }
+          const data = JSON.parse(raw);
+          if (data.programName) $("programName").value = data.programName;
+          if (data.categorySelect) {
+            $("categorySelect").value = data.categorySelect;
+            $("categoryCustom").classList.toggle("hidden", data.categorySelect !== "__custom__");
+          }
+          if (data.categoryCustom) $("categoryCustom").value = data.categoryCustom;
+          if (data.location) $("eventLocation").value = data.location;
+          if (data.departmentContact) $("departmentContact").value = data.departmentContact;
+          syncLiveTitlesFromForm();
+          if (!silent) showToast("저장된 기본값을 불러왔습니다.");
+        } catch {
+          if (!silent) showToast("기본값을 불러오는 중 오류가 발생했습니다.");
+        }
+      }
+
+      function clearPreset() {
+        try {
+          localStorage.removeItem(STORAGE_KEY);
+          showToast("저장된 기본값을 삭제했습니다.");
+        } catch {
+          showToast("삭제 중 오류가 발생했습니다.");
+        }
+      }
+
+      /* =========================================================
+       * 5. 자동 추천 해시태그 엔진
+       * ========================================================= */
+      function getRecommendedHashtags() {
+        const data = getFormData();
+        const catTag = data.category ? `#${data.category.replace(/[^\w가-힣]/g, "")}` : "";
+        const progTag = data.programName ? `#${data.programName.replace(/[^\w가-힣]/g, "")}` : "";
+        const typeTags = {
+          A: ["#사회복지프로그램", "#배움과성장"],
+          B: ["#지역공동체", "#이웃과함께"],
+          C: ["#따뜻한나눔", "#후원감사"],
+          D: ["#자원봉사", "#나눔동행"],
+          E: ["#지역네트워크", "#협력사업"],
+          F: ["#사업성과", "#함께한시간"]
+        }[data.contentType] || [];
+
+        const candidates = [
+          ...DEFAULT_HASHTAGS,
+          catTag,
+          progTag,
+          "#강동구",
+          "#복지관이야기",
+          ...typeTags,
+          ...state.customHashtags
+        ].filter((t) => t && t.length > 1);
+
+        return [...new Set(candidates)];
+      }
+
+      function renderHashtagChips() {
+        const wrap = $("hashtagChips");
+        const recommended = getRecommendedHashtags();
+        // 기본 3개 태그는 항상 추천 리스트에 유지
+        DEFAULT_HASHTAGS.forEach((t) => {
+          if (!state.selectedHashtags.includes(t)) state.selectedHashtags.unshift(t);
+        });
+
+        wrap.innerHTML = "";
+        recommended.forEach((tag) => {
+          const isSelected = state.selectedHashtags.includes(tag);
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = `hashtag-chip${isSelected ? " selected" : ""}`;
+          btn.textContent = isSelected ? `${tag} ✓` : `${tag} +`;
+          btn.addEventListener("click", () => {
+            if (isSelected) {
+              state.selectedHashtags = state.selectedHashtags.filter((t) => t !== tag);
+            } else {
+              state.selectedHashtags.push(tag);
+            }
+            renderHashtagChips();
+            renderUnifiedPostCanvas();
+            if ($("homepageBody").value.trim()) syncInstaFromHomepage(true);
+          });
+          wrap.appendChild(btn);
+        });
+      }
+
+      function getSelectedHashtagString() {
+        return state.selectedHashtags.join(" ");
+      }
+
+      /* =========================================================
+       * 6. 사진 3:2 자동 크롭 & 우측 확대 모자이크 편집기
+       * ========================================================= */
+      function centerCropTo3x2Canvas(img) {
+        const targetW = 1200;
+        const targetH = 800;
+        const targetRatio = targetW / targetH;
+        const srcRatio = img.width / img.height;
+
+        let sx = 0, sy = 0, sw = img.width, sh = img.height;
+        if (srcRatio > targetRatio) {
+          sw = img.height * targetRatio;
+          sx = (img.width - sw) / 2;
+        } else if (srcRatio < targetRatio) {
+          sh = img.width / targetRatio;
+          sy = (img.height - sh) / 2;
+        }
+
+        const canvas = document.createElement("canvas");
+        canvas.width = targetW;
+        canvas.height = targetH;
+        const ctx = canvas.getContext("2d");
+        ctx.imageSmoothingEnabled = true;
+        ctx.imageSmoothingQuality = "high";
+        ctx.drawImage(img, sx, sy, sw, sh, 0, 0, targetW, targetH);
+        return canvas;
+      }
+
+      function renderPhotoWithMosaic(photo) {
+        const out = document.createElement("canvas");
+        out.width = 1200;
+        out.height = 800;
+        const ctx = out.getContext("2d");
+        ctx.drawImage(photo.baseCanvas, 0, 0);
+
+        if (photo.mosaicEnabled && photo.mosaicRects.length > 0) {
+          const tempCanvas = document.createElement("canvas");
+          const tempCtx = tempCanvas.getContext("2d");
+          const blockSize = 18;
+
+          for (const r of photo.mosaicRects) {
+            const rx = Math.max(0, Math.round(r.x));
+            const ry = Math.max(0, Math.round(r.y));
+            const rw = Math.min(1200 - rx, Math.round(r.w));
+            const rh = Math.min(800 - ry, Math.round(r.h));
+            if (rw < 4 || rh < 4) continue;
+
+            const smallW = Math.max(1, Math.round(rw / blockSize));
+            const smallH = Math.max(1, Math.round(rh / blockSize));
+            tempCanvas.width = smallW;
+            tempCanvas.height = smallH;
+
+            tempCtx.imageSmoothingEnabled = true;
+            tempCtx.drawImage(photo.baseCanvas, rx, ry, rw, rh, 0, 0, smallW, smallH);
+
+            ctx.save();
+            ctx.imageSmoothingEnabled = false;
+            ctx.drawImage(tempCanvas, 0, 0, smallW, smallH, rx, ry, rw, rh);
+            ctx.restore();
+          }
+        }
+
+        return new Promise((resolve) => {
+          const dataUrl = out.toDataURL("image/jpeg", 0.93);
+          const img = new Image();
+          img.onload = () => {
+            photo.displayDataUrl = dataUrl;
+            photo.displayImg = img;
+            resolve(photo);
+          };
+          img.src = dataUrl;
+        });
+      }
+
+      async function handlePhotoFiles(fileList) {
+        const files = Array.from(fileList || []).filter((f) => f.type.startsWith("image/"));
+        if (files.length === 0) return;
+
+        const remaining = 10 - state.photos.length;
+        const warnBox = $("photoWarnMsg");
+        warnBox.classList.add("hidden");
+
+        if (remaining <= 0) {
+          warnBox.textContent = "사진은 최대 10장까지만 첨부할 수 있습니다.";
+          warnBox.classList.remove("hidden");
+          return;
+        }
+
+        const accepted = files.slice(0, remaining);
+        if (files.length > remaining) {
+          warnBox.textContent = `최대 10장 제한으로 ${files.length - remaining}장이 제외되었습니다.`;
+          warnBox.classList.remove("hidden");
+        }
+
+        for (const file of accepted) {
+          const dataUrl = await new Promise((resolve, reject) => {
+            const reader = new FileReader();
+            reader.onload = () => resolve(reader.result);
+            reader.onerror = reject;
+            reader.readAsDataURL(file);
+          });
+          const img = await new Promise((resolve, reject) => {
+            const image = new Image();
+            image.onload = () => resolve(image);
+            image.onerror = reject;
+            image.src = dataUrl;
+          });
+          const baseCanvas = centerCropTo3x2Canvas(img);
+          const photo = {
+            id: "ph_" + Date.now() + "_" + Math.random().toString(36).slice(2, 7),
+            name: file.name,
+            caption: "",
+            baseCanvas,
+            displayDataUrl: "",
+            displayImg: null,
+            mosaicRects: [],
+            mosaicEnabled: false,
+            consentChecked: false
+          };
+          await renderPhotoWithMosaic(photo);
+          state.photos.push(photo);
+          if (!state.coverPhotoId) state.coverPhotoId = photo.id;
+        }
+
+        syncCardSlidesWithPhotos();
+        renderPhotoGrid();
+        renderAllPreviews();
+        updateReviewNeededBox();
+        showToast(`${accepted.length}장의 사진을 3:2(1200×800px)로 자동 크롭했습니다.`);
+      }
+
+      function renderPhotoGrid() {
+        const grid = $("photoGrid");
+        $("photoCountLabel").textContent = `${state.photos.length} / 10장`;
+        $("btnDownloadAllPhotos").disabled = state.photos.length === 0;
+        $("btnAutoFillCaptions").disabled = state.photos.length === 0;
+        grid.innerHTML = "";
+
+        state.photos.forEach((photo, idx) => {
+          const isCover = photo.id === state.coverPhotoId;
+          const isEditing = photo.id === state.editingMosaicPhotoId;
+          const card = document.createElement("div");
+          card.className = `photo-card${isCover ? " is-cover" : ""}${isEditing ? " is-editing-mosaic" : ""}`;
+
+          card.innerHTML = `
+            <div class="photo-thumb-wrap">
+              <img src="${photo.displayDataUrl}" alt="활동 사진 ${idx + 1}" />
+              <span class="photo-index-badge">${idx + 1}번째 사진</span>
+              ${isCover ? '<span class="photo-cover-badge">대표 사진</span>' : ""}
+              ${photo.mosaicEnabled && photo.mosaicRects.length > 0 ? `<span class="photo-mosaic-badge">모자이크 ${photo.mosaicRects.length}곳</span>` : ""}
+            </div>
+            <div class="photo-card-body">
+              <div class="photo-controls-row">
+                <div style="display:flex; gap:4px;">
+                  <button type="button" class="btn-sm" data-act="left" ${idx === 0 ? "disabled" : ""} title="앞으로 이동">◀</button>
+                  <button type="button" class="btn-sm" data-act="right" ${idx === state.photos.length - 1 ? "disabled" : ""} title="뒤로 이동">▶</button>
+                </div>
+                <button type="button" class="btn-sm ${isCover ? "btn-primary" : ""}" data-act="cover">${isCover ? "대표 선택됨" : "대표 지정"}</button>
+                <button type="button" class="btn-sm btn-danger-outline" data-act="delete">삭제</button>
+              </div>
+
+              <div class="photo-controls-row" style="background:#fff7f4; padding:5px 7px; border-radius:6px; border:1px solid #fed7aa;">
+                <label class="photo-check-label">
+                  <input type="checkbox" data-act="mosaicToggle" ${photo.mosaicEnabled ? "checked" : ""} />
+                  <span>초상권 모자이크 필요</span>
+                </label>
+                <button type="button" class="btn-sm" data-act="editMosaic">얼굴 지정</button>
+              </div>
+
+              <div class="field" style="gap:3px;">
+                <label style="font-size:11.5px; color:var(--text-secondary);">사진 하단 관련 내용</label>
+                <textarea class="photo-caption-input" data-act="captionInput" rows="2" placeholder="이 사진 아래에 들어갈 설명을 작성하세요">${photo.caption || ""}</textarea>
+              </div>
+
+              <div class="photo-controls-row">
+                <label class="photo-check-label" style="font-weight:500; font-size:11.5px; color:var(--text-secondary);">
+                  <input type="checkbox" data-act="consentToggle" ${photo.consentChecked ? "checked" : ""} />
+                  <span>초상권 공개 동의 확인</span>
+                </label>
+                <button type="button" class="btn-sm" data-act="downloadOne">사진 저장</button>
+              </div>
+            </div>
+          `;
+
+          card.querySelector('[data-act="left"]').addEventListener("click", () => movePhoto(idx, -1));
+          card.querySelector('[data-act="right"]').addEventListener("click", () => movePhoto(idx, 1));
+          card.querySelector('[data-act="cover"]').addEventListener("click", () => {
+            state.coverPhotoId = photo.id;
+            renderPhotoGrid();
+            renderAllPreviews();
+            showToast(`${idx + 1}번째 사진을 대표 사진으로 지정했습니다.`);
+          });
+          card.querySelector('[data-act="delete"]').addEventListener("click", () => deletePhoto(photo.id));
+          card.querySelector('[data-act="mosaicToggle"]').addEventListener("change", (e) => {
+            photo.mosaicEnabled = e.target.checked;
+            if (photo.mosaicEnabled) {
+              openRightPaneMosaicEditor(photo.id);
+            } else {
+              if (state.editingMosaicPhotoId === photo.id) closeRightPaneMosaicEditor(false);
+              renderPhotoWithMosaic(photo).then(() => {
+                renderPhotoGrid();
+                renderAllPreviews();
+              });
+            }
+            updateReviewNeededBox();
+          });
+          card.querySelector('[data-act="editMosaic"]').addEventListener("click", () => {
+            photo.mosaicEnabled = true;
+            openRightPaneMosaicEditor(photo.id);
+          });
+          card.querySelector('[data-act="captionInput"]').addEventListener("input", (e) => {
+            photo.caption = e.target.value;
+            renderUnifiedPostCanvas();
+          });
+          card.querySelector('[data-act="downloadOne"]').addEventListener("click", () => {
+            const num = String(idx + 1).padStart(2, "0");
+            downloadDataUrl(photo.displayDataUrl, createSafeFilename(`보정사진_${num}`, "jpg"));
+          });
+          card.querySelector('[data-act="consentToggle"]').addEventListener("change", (e) => {
+            photo.consentChecked = e.target.checked;
+            updateReviewNeededBox();
+          });
+
+          grid.appendChild(card);
+        });
+      }
+
+      function movePhoto(index, delta) {
+        const target = index + delta;
+        if (target < 0 || target >= state.photos.length) return;
+        const [item] = state.photos.splice(index, 1);
+        state.photos.splice(target, 0, item);
+        syncCardSlidesWithPhotos();
+        renderPhotoGrid();
+        renderAllPreviews();
+      }
+
+      function deletePhoto(photoId) {
+        if (state.editingMosaicPhotoId === photoId) closeRightPaneMosaicEditor(false);
+        state.photos = state.photos.filter((p) => p.id !== photoId);
+        if (state.coverPhotoId === photoId) state.coverPhotoId = state.photos[0] ? state.photos[0].id : null;
+        syncCardSlidesWithPhotos();
+        renderPhotoGrid();
+        renderAllPreviews();
+        updateReviewNeededBox();
+      }
+
+      /* 우측 확대 모자이크 편집 패널 */
+      let mosaicDragState = { active: false, startX: 0, startY: 0, curX: 0, curY: 0 };
+
+      function openRightPaneMosaicEditor(photoId) {
+        const idx = state.photos.findIndex((p) => p.id === photoId);
+        if (idx < 0) return;
+        state.editingMosaicPhotoId = photoId;
+        $("mosaicEditingLabel").textContent = `${idx + 1}번째 사진 · 초상권 얼굴 모자이크 편집 중`;
+        $("rightPanelTitle").textContent = "초상권 얼굴 모자이크 편집 (우측 확대)";
+        $("rightPanelSubtitle").textContent = "얼굴 영역만 마우스로 드래그";
+        $("studioMainArea").classList.add("hidden");
+        $("mosaicEditorPanel").classList.remove("hidden");
+        renderPhotoGrid();
+        drawMosaicEditorCanvas();
+      }
+
+      async function closeRightPaneMosaicEditor(showDoneToast = true) {
+        const photoId = state.editingMosaicPhotoId;
+        state.editingMosaicPhotoId = null;
+        $("mosaicEditorPanel").classList.add("hidden");
+        $("studioMainArea").classList.remove("hidden");
+        $("rightPanelTitle").textContent = "실시간 결과물 조판 및 다운로드";
+        $("rightPanelSubtitle").textContent = "홈페이지 업로드용 JPG 즉시 저장";
+
+        const photo = state.photos.find((p) => p.id === photoId);
+        if (photo) {
+          if (photo.mosaicRects.length === 0) photo.mosaicEnabled = false;
+          await renderPhotoWithMosaic(photo);
+          if (showDoneToast) {
+            showToast(photo.mosaicEnabled ? "모자이크 처리가 사진과 통합 레이아웃에 즉시 반영되었습니다." : "지정 영역이 없어 모자이크가 해제되었습니다.");
+          }
+        }
+        renderPhotoGrid();
+        renderAllPreviews();
+        updateReviewNeededBox();
+      }
+
+      function drawMosaicEditorCanvas() {
+        const photo = state.photos.find((p) => p.id === state.editingMosaicPhotoId);
+        if (!photo) return;
+        const canvas = $("mosaicEditorCanvas");
+        const ctx = canvas.getContext("2d");
+        ctx.clearRect(0, 0, 1200, 800);
+        ctx.drawImage(photo.baseCanvas, 0, 0);
+
+        const temp = document.createElement("canvas");
+        const tctx = temp.getContext("2d");
+        for (const r of photo.mosaicRects) {
+          const rx = Math.max(0, Math.round(r.x));
+          const ry = Math.max(0, Math.round(r.y));
+          const rw = Math.min(1200 - rx, Math.round(r.w));
+          const rh = Math.min(800 - ry, Math.round(r.h));
+          if (rw < 4 || rh < 4) continue;
+          const sw = Math.max(1, Math.round(rw / 18));
+          const sh = Math.max(1, Math.round(rh / 18));
+          temp.width = sw;
+          temp.height = sh;
+          tctx.drawImage(photo.baseCanvas, rx, ry, rw, rh, 0, 0, sw, sh);
+          ctx.save();
+          ctx.imageSmoothingEnabled = false;
+          ctx.drawImage(temp, 0, 0, sw, sh, rx, ry, rw, rh);
+          ctx.restore();
+          ctx.strokeStyle = "#E34927";
+          ctx.lineWidth = 4;
+          ctx.strokeRect(rx, ry, rw, rh);
+        }
+
+        if (mosaicDragState.active) {
+          const x = Math.min(mosaicDragState.startX, mosaicDragState.curX);
+          const y = Math.min(mosaicDragState.startY, mosaicDragState.curY);
+          const w = Math.abs(mosaicDragState.curX - mosaicDragState.startX);
+          const h = Math.abs(mosaicDragState.curY - mosaicDragState.startY);
+          ctx.save();
+          ctx.fillStyle = "rgba(227, 73, 39, 0.22)";
+          ctx.strokeStyle = "#FDD835";
+          ctx.lineWidth = 4;
+          ctx.setLineDash([10, 6]);
+          ctx.fillRect(x, y, w, h);
+          ctx.strokeRect(x, y, w, h);
+          ctx.restore();
+        }
+        $("mosaicBoxCountLabel").textContent = `지정된 모자이크 영역: ${photo.mosaicRects.length}곳`;
+      }
+
+      function getCanvasPoint(canvas, clientX, clientY) {
+        const rect = canvas.getBoundingClientRect();
+        return {
+          x: ((clientX - rect.left) / rect.width) * canvas.width,
+          y: ((clientY - rect.top) / rect.height) * canvas.height
+        };
+      }
+
+      function initMosaicEditorEvents() {
+        const canvas = $("mosaicEditorCanvas");
+        const startDrag = (cx, cy) => {
+          const pt = getCanvasPoint(canvas, cx, cy);
+          mosaicDragState = { active: true, startX: pt.x, startY: pt.y, curX: pt.x, curY: pt.y };
+          drawMosaicEditorCanvas();
+        };
+        const moveDrag = (cx, cy) => {
+          if (!mosaicDragState.active) return;
+          const pt = getCanvasPoint(canvas, cx, cy);
+          mosaicDragState.curX = pt.x;
+          mosaicDragState.curY = pt.y;
+          drawMosaicEditorCanvas();
+        };
+        const endDrag = async () => {
+          if (!mosaicDragState.active) return;
+          mosaicDragState.active = false;
+          const x = Math.min(mosaicDragState.startX, mosaicDragState.curX);
+          const y = Math.min(mosaicDragState.startY, mosaicDragState.curY);
+          const w = Math.abs(mosaicDragState.curX - mosaicDragState.startX);
+          const h = Math.abs(mosaicDragState.curY - mosaicDragState.startY);
+          const photo = state.photos.find((p) => p.id === state.editingMosaicPhotoId);
+          if (photo && w >= 12 && h >= 12) {
+            photo.mosaicRects.push({ x, y, w, h });
+            await renderPhotoWithMosaic(photo);
+            renderPhotoGrid();
+          }
+          drawMosaicEditorCanvas();
+        };
+
+        canvas.addEventListener("mousedown", (e) => startDrag(e.clientX, e.clientY));
+        window.addEventListener("mousemove", (e) => moveDrag(e.clientX, e.clientY));
+        window.addEventListener("mouseup", endDrag);
+
+        canvas.addEventListener("touchstart", (e) => {
+          if (e.touches[0]) { e.preventDefault(); startDrag(e.touches[0].clientX, e.touches[0].clientY); }
+        }, { passive: false });
+        canvas.addEventListener("touchmove", (e) => {
+          if (e.touches[0] && mosaicDragState.active) { e.preventDefault(); moveDrag(e.touches[0].clientX, e.touches[0].clientY); }
+        }, { passive: false });
+        window.addEventListener("touchend", endDrag);
+
+        $("btnUndoMosaic").addEventListener("click", async () => {
+          const photo = state.photos.find((p) => p.id === state.editingMosaicPhotoId);
+          if (photo && photo.mosaicRects.length > 0) {
+            photo.mosaicRects.pop();
+            await renderPhotoWithMosaic(photo);
+            renderPhotoGrid();
+            drawMosaicEditorCanvas();
+          }
+        });
+
+        $("btnClearMosaic").addEventListener("click", async () => {
+          const photo = state.photos.find((p) => p.id === state.editingMosaicPhotoId);
+          if (photo) {
+            photo.mosaicRects = [];
+            await renderPhotoWithMosaic(photo);
+            renderPhotoGrid();
+            drawMosaicEditorCanvas();
+            showToast("모자이크 영역을 초기화했습니다. 얼굴 부분을 다시 드래그하세요.");
+          }
+        });
+
+        $("btnDoneMosaic").addEventListener("click", () => closeRightPaneMosaicEditor(true));
+      }
+
+      /* =========================================================
+       * 7. 초안 생성 및 말투 다듬기 (KDSWC_Story_Content_Guide.md 기반)
+       * ========================================================= */
+      function buildMissingItemsList(data) {
+        const missing = [];
+        if (!data.eventDate) missing.push("진행 일자가 비어 있습니다.");
+        if (!data.location) missing.push("진행 장소가 비어 있습니다.");
+        if (!data.participantGroup && !data.participantCount) missing.push("참여 대상 또는 인원 정보가 비어 있습니다.");
+        if ((data.contentType === "C" || data.contentType === "E") && !data.partnerInfo) {
+          missing.push("후원/협력처의 공식 명칭을 확인해 주세요.");
+        }
+        if (state.photos.length === 0) {
+          missing.push("활동 사진이 첨부되지 않았습니다.");
+        } else {
+          const unchecked = state.photos.filter((p) => !p.consentChecked).length;
+          if (unchecked > 0) missing.push(`사진 ${unchecked}장의 초상권 공개 동의 여부가 미체크 상태입니다.`);
+        }
+        return missing;
+      }
+
+      function updateReviewNeededBox() {
+        const missing = buildMissingItemsList(getFormData());
+        const box = $("reviewNeededBox");
+        const list = $("reviewNeededList");
+        if (missing.length === 0) {
+          box.classList.add("hidden");
+          list.innerHTML = "";
+          return;
+        }
+        list.innerHTML = missing.map((item) => `<li>${item}</li>`).join("");
+        box.classList.remove("hidden");
+      }
+
+      function generateDraftContent(styleOverride) {
+        if (styleOverride) state.toneStyle = styleOverride;
+        const data = getFormData();
+        const guardBox = $("step1GuardrailMsg");
+
+        if (!data.memo) {
+          guardBox.textContent = "핵심 활동 메모가 비어 있어 초안 생성을 차단했습니다. 오늘 있었던 사실만 간단히 적어주세요.";
+          guardBox.classList.remove("hidden");
+          $("activityMemo").focus();
+          showToast("핵심 활동 메모를 먼저 입력해 주세요.");
+          return false;
+        }
+        guardBox.classList.add("hidden");
+
+        const prog = data.programName || `${data.category} 프로그램`;
+        const lines = parseMemoLines(data.memo);
+        const firstCore = lines[0] || prog;
+        const shortCore = firstCore.length > 26 ? firstCore.slice(0, 26) + "…" : firstCore;
+
+        $("postTitle").value = `[소식] ${prog} – ${shortCore}`;
+
+        const toneMap = {
+          child: {
+            greeting: "아이들의 배움과 성장을 함께 응원하는 사회복지법인 기아대책 · 강동종합사회복지관입니다.",
+            subjectFallback: "아동·청소년 참여자",
+            closing: "앞으로도 아이들이 안전하고 즐거운 환경에서 새로운 경험을 이어갈 수 있도록 함께하겠습니다."
+          },
+          senior: {
+            greeting: "어르신의 활기찬 일상과 배움을 곁에서 함께하는 사회복지법인 기아대책 · 강동종합사회복지관입니다.",
+            subjectFallback: "어르신",
+            closing: "앞으로도 어르신들이 서로 소통하며 배움의 기쁨을 이어가실 수 있도록 동행하겠습니다."
+          },
+          community: {
+            greeting: "이웃과 지역사회가 마음을 나누는 사회복지법인 기아대책 · 강동종합사회복지관입니다.",
+            subjectFallback: "지역주민",
+            closing: "앞으로도 지역주민과 함께 따뜻한 이웃 관계를 이어가는 강동종합사회복지관이 되겠습니다."
+          },
+          general: {
+            greeting: "지역주민과 함께 걸어가는 사회복지법인 기아대책 · 강동종합사회복지관입니다.",
+            subjectFallback: "참여 주민",
+            closing: "앞으로도 주민 한 분 한 분의 일상에 힘이 되는 활동을 이어가겠습니다."
+          }
+        };
+        const toneInfo = toneMap[data.tone] || toneMap.general;
+
+        const datePart = data.eventDate ? formatKoreanDate(data.eventDate) : "최근";
+        const seasonLead = data.eventDate ? getSeasonLead(data.eventDate) + " " : "";
+        const locPart = data.location ? `${data.location}에서 ` : "";
+        const whoText = [data.participantGroup || (!data.participantCount ? toneInfo.subjectFallback : ""), data.participantCount]
+          .filter(Boolean)
+          .join(" ");
+
+        const paragraphs = [];
+        if (state.toneStyle !== "concise") {
+          paragraphs.push(`안녕하세요. ${toneInfo.greeting}`);
+        }
+
+        let introLine = `${seasonLead}${datePart}, ${locPart}${josa(whoText, "과/와")} 함께 ‘${prog}’ 활동을 진행하였습니다.`;
+        if (data.contentType === "B") introLine = `${seasonLead}${datePart}, ${locPart}${josa(whoText, "이/가")} 한자리에 모이는 ‘${prog}’ 행사를 열었습니다.`;
+        else if (data.contentType === "C") introLine = `${seasonLead}${datePart}, ${locPart}${data.partnerInfo ? josa(data.partnerInfo, "과/와") + " 함께한 " : ""}‘${prog}’ 나눔 활동을 진행하였습니다.`;
+        else if (data.contentType === "D") introLine = `${seasonLead}${datePart}, ${locPart}${data.partnerInfo ? data.partnerInfo + " 봉사자분들과 " : "자원봉사자분들과 "}${josa(whoText, "이/가")} 함께하는 ‘${prog}’ 활동을 진행하였습니다.`;
+        else if (data.contentType === "E") introLine = `${seasonLead}${datePart}, ${locPart}${data.partnerInfo ? josa(data.partnerInfo, "과/와") + " 협력하여 " : "지역 유관기관과 협력하여 "}${josa(whoText, "을/를")} 위한 ‘${prog}’ 활동을 진행하였습니다.`;
+        else if (data.contentType === "F") introLine = `${seasonLead}${datePart}, ${locPart}${josa(whoText, "과/와")} 함께한 ‘${prog}’ 일정을 마무리하였습니다.`;
+        paragraphs.push(introLine);
+
+        function formatMemoClause(line, style, idx, total) {
+          const clean = line.replace(/[.。]+$/, "").trim();
+          const stemMatch = clean.match(/^(.*?)(했음|였음|았음|었음|함|됨|임|습니다|입니다|해요|어요|아요|다)$/);
+
+          if (stemMatch) {
+            const prefix = stemMatch[1];
+            const tail = stemMatch[2];
+            let stem = "";
+            let isCopula = false;
+            if (tail === "함") stem = `${prefix}했`;
+            else if (tail === "됨") stem = `${prefix}되었`;
+            else if (["했음", "였음", "았음", "었음"].includes(tail)) stem = `${prefix}${tail.slice(0, -1)}`;
+            else if (tail === "임") { stem = `${prefix}이`; isCopula = true; }
+            else return `${clean}.`;
+
+            if (style === "concise") return isCopula ? `${stem}입니다.` : `${stem}습니다.`;
+            if (style === "warm") {
+              if (isCopula) return `${stem}랍니다.`;
+              return idx === total - 1 ? `${stem}으며 정겨운 시간을 보냈답니다.` : `${stem}답니다.`;
+            }
+            // story
+            if (isCopula) return `${stem}랍니다.`;
+            if (idx === 0) return `이날은 ${stem}는데요.`;
+            if (idx === total - 1 && total > 1) return `이어서 ${stem}답니다.`;
+            return `또한 ${stem}습니다.`;
+          }
+
+          // 명사구 메모 처리
+          if (style === "concise") return `${josa(clean, "을/를")} 진행했습니다.`;
+          if (style === "warm") {
+            if (idx === 0) return `이날은 서로 인사를 나눈 뒤 ${josa(clean, "을/를")} 함께하며 정겨운 시간을 보냈는데요.`;
+            return `이어서 ${josa(clean, "을/를")} 차근차근 나누었답니다.`;
+          }
+          if (idx === 0) return `이날 활동에서는 ${josa(clean, "을/를")} 중심으로 시간을 보냈는데요.`;
+          if (idx === total - 1 && total > 1) return `이어서 ${josa(clean, "을/를")} 차근차근 함께했답니다.`;
+          return `또한 ${josa(clean, "을/를")} 이어갔습니다.`;
+        }
+
+        const formattedSteps = lines.map((line, idx) => formatMemoClause(line, state.toneStyle, idx, lines.length));
+        paragraphs.push(formattedSteps.join(" "));
+
+        if (data.quotes) {
+          paragraphs.push(`활동에 참여한 주민은 “${data.quotes.replace(/^["“]|["”]$/g, "")}”라고 소감을 전해주셨습니다.`);
+        }
+        if (data.partnerInfo && !["C", "D", "E"].includes(data.contentType)) {
+          paragraphs.push(`이번 활동에는 ${data.partnerInfo}에서 함께 마음을 보태주셔서 더욱 의미 있는 시간이 되었습니다.`);
+        }
+        if (data.contentType === "C" || data.contentType === "D") {
+          paragraphs.push(`지역사회를 위해 정성을 함께해 주신 ${data.partnerInfo || "모든 분"}께 진심으로 감사드립니다.`);
+        } else if (data.contentType === "E" && data.partnerInfo) {
+          paragraphs.push(`지역 안에서 함께 힘을 모아주신 ${data.partnerInfo} 관계자분들께 감사드립니다.`);
+        }
+        if (data.futurePlan) {
+          paragraphs.push(`향후에는 ${data.futurePlan.replace(/[.。]+$/, "")} 계획을 이어갈 예정입니다.`);
+        }
+
+        paragraphs.push(toneInfo.closing);
+        if (data.departmentContact) paragraphs.push(`(문의: 강동종합사회복지관 ${data.departmentContact})`);
+
+        $("homepageBody").value = paragraphs.join("\n\n");
+        state.draftGeneratedOnce = true;
+        state.homepageEditedManually = false;
+        updateHomepageCharCount();
+        renderHashtagChips();
+        syncInstaFromHomepage(true);
+        updateReviewNeededBox();
+
+        if (!$("thumbMainTitle").value.trim() || $("thumbMainTitle").dataset.manual !== "1") {
+          $("thumbMainTitle").value = shortCore;
+        }
+        syncCardSlidesWithDraft();
+        renderAllPreviews();
+        return true;
+      }
+
+      function syncInstaFromHomepage(silent = false) {
+        const data = getFormData();
+        const body = $("homepageBody").value.trim();
+        if (!body) {
+          if (!silent) showToast("먼저 본문을 생성하거나 입력해 주세요.");
+          return;
+        }
+        const prog = data.programName || data.category || "복지관 이야기";
+        const paragraphs = body.split(/\n{2,}/).map((p) => p.trim()).filter(Boolean);
+        const coreParas = paragraphs.slice(1, 4).join("\n\n") || paragraphs[0];
+        const metaLine = [
+          data.eventDate ? `📅 ${formatKoreanDate(data.eventDate)}` : "",
+          data.location ? `📍 ${data.location}` : ""
+        ].filter(Boolean).join(" · ");
+
+        $("instaCaption").value = [
+          `[소식] ${prog}`,
+          metaLine,
+          coreParas,
+          "지역주민과 함께하는 따뜻한 동행, 강동종합사회복지관입니다.",
+          getSelectedHashtagString()
+        ].filter(Boolean).join("\n\n");
+
+        if (!silent) showToast("수정된 본문으로 인스타 캡션을 갱신했습니다.");
+      }
+
+      function buildAiPromptText() {
+        const data = getFormData();
+        return [
+          "당신은 강동종합사회복지관 홈페이지 '복지관이야기' 초안 작성 담당자이다.",
+          "목표는 기관 고유의 따뜻함, 존중, 동행, 성장의 가치를 살리면서 정확한 활동 소식을 전달하는 것이다.",
+          "사용자가 제공한 아래 사실만 사용하고 확인되지 않은 숫자, 발언, 감정, 날씨, 지명, 성과를 만들어내지 않는다.",
+          "",
+          `프로그램명: ${data.programName || "(미입력)"}`,
+          `사업분류/유형: ${data.category} / ${data.contentType}`,
+          `일시/장소/인원: ${formatKoreanDate(data.eventDate)} / ${data.location} / ${[data.participantGroup, data.participantCount].filter(Boolean).join(" ")}`,
+          `핵심 활동 메모:\n${data.memo || "(미입력)"}`,
+          data.partnerInfo ? `협력·후원처: ${data.partnerInfo}` : "",
+          data.quotes ? `확인된 발언: ${data.quotes}` : "",
+          data.futurePlan ? `향후 계획: ${data.futurePlan}` : "",
+          `추천 해시태그: ${getSelectedHashtagString()}`
+        ].filter(Boolean).join("\n");
+      }
+
+      function updateHomepageCharCount() {
+        $("homepageCharCount").textContent = `${$("homepageBody").value.trim().length}자`;
+      }
+
+      /* =========================================================
+       * 8. Canvas 공통 드로잉 헬퍼
+       * ========================================================= */
+      function roundRectPath(ctx, x, y, w, h, r) {
+        const radius = Math.min(r, w / 2, h / 2);
+        ctx.beginPath();
+        ctx.moveTo(x + radius, y);
+        ctx.arcTo(x + w, y, x + w, y + h, radius);
+        ctx.arcTo(x + w, y + h, x, y + h, radius);
+        ctx.arcTo(x, y + h, x, y, radius);
+        ctx.arcTo(x, y, x + w, y, radius);
+        ctx.closePath();
+      }
+
+      function wrapTextLines(ctx, text, maxWidth) {
+        const lines = [];
+        const rawParas = String(text || "").split(/\r?\n/);
+        for (const para of rawParas) {
+          if (!para.trim()) { lines.push(""); continue; }
+          const words = para.split(" ");
+          let current = "";
+          for (const word of words) {
+            const candidate = current ? `${current} ${word}` : word;
+            if (ctx.measureText(candidate).width <= maxWidth) {
+              current = candidate;
+            } else {
+              if (current) lines.push(current);
+              if (ctx.measureText(word).width > maxWidth) {
+                let chunk = "";
+                for (const ch of word) {
+                  if (ctx.measureText(chunk + ch).width > maxWidth) {
+                    lines.push(chunk);
+                    chunk = ch;
+                  } else {
+                    chunk += ch;
+                  }
+                }
+                current = chunk;
+              } else {
+                current = word;
+              }
+            }
+          }
+          if (current) lines.push(current);
+        }
+        return lines;
+      }
+
+      function drawBrandSymbolVector(ctx, x, y, size) {
+        const s = size / 120;
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.scale(s, s);
+        const poly = (pts, color) => {
+          ctx.beginPath();
+          ctx.moveTo(pts[0][0], pts[0][1]);
+          for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i][0], pts[i][1]);
+          ctx.closePath();
+          ctx.fillStyle = color;
+          ctx.fill();
+        };
+        poly([[60,4],[54,18],[66,18]], "#E34927");
+        poly([[36,11],[36,25],[47,20]], "#E34927");
+        poly([[84,11],[73,20],[84,25]], "#E34927");
+        poly([[18,28],[24,41],[32,33]], "#E34927");
+        poly([[102,28],[88,33],[96,41]], "#E34927");
+        poly([[60,19],[49,31],[71,31]], "#E34927");
+        ctx.beginPath();
+        ctx.arc(60, 40, 14, 0, Math.PI * 2);
+        ctx.fillStyle = "#E34927";
+        ctx.fill();
+        ctx.beginPath();
+        ctx.moveTo(12, 68);
+        ctx.quadraticCurveTo(40, 34, 72, 56);
+        ctx.quadraticCurveTo(94, 44, 108, 68);
+        ctx.closePath();
+        ctx.fillStyle = "#167A3B";
+        ctx.fill();
+        ctx.strokeStyle = "#31A1C0";
+        ctx.lineWidth = 6.5;
+        ctx.lineCap = "round";
+        ctx.beginPath();
+        ctx.moveTo(10, 77);
+        ctx.quadraticCurveTo(35, 69, 60, 77);
+        ctx.quadraticCurveTo(85, 85, 110, 77);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(14, 91);
+        ctx.quadraticCurveTo(37, 83, 60, 91);
+        ctx.quadraticCurveTo(83, 99, 106, 91);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      function drawImageCoverWithTransform(ctx, img, boxX, boxY, boxW, boxH, transform) {
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(boxX, boxY, boxW, boxH);
+        ctx.clip();
+        const baseScale = Math.max(boxW / img.width, boxH / img.height);
+        const scale = baseScale * ((transform.zoom || 100) / 100);
+        const drawW = img.width * scale;
+        const drawH = img.height * scale;
+        const drawX = boxX + (boxW - drawW) / 2 + (transform.x || 0);
+        const drawY = boxY + (boxH - drawH) / 2 + (transform.y || 0);
+        ctx.imageSmoothingEnabled = true;
+        ctx.imageSmoothingQuality = "high";
+        ctx.drawImage(img, drawX, drawY, drawW, drawH);
+        ctx.restore();
+      }
+
+      /* =========================================================
+       * 9. ① 통합 게시물 단일 JPG 레이아웃 렌더러 (핵심 신규 기능)
+       * ========================================================= */
+      function renderUnifiedPostCanvas() {
+        const canvas = $("unifiedPostCanvas");
+        const ctx = canvas.getContext("2d");
+        const W = 1200;
+        const palette = BRAND_PALETTES[state.themeColor];
+        const data = getFormData();
+        const fontMain = '"Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif';
+
+        const titleText = $("postTitle").value.trim() || `[소식] ${data.programName || data.category || "강동종합사회복지관 소식"}`;
+        const bodyText = $("homepageBody").value.trim() || (data.memo ? data.memo : "좌측에서 핵심 활동 메모를 작성하고 ‘게시물 생성’ 버튼을 누르면 완성된 게시물 본문이 배치됩니다.");
+        const tagsText = getSelectedHashtagString();
+
+        // 1단계: 각 섹션 높이 사전 계측
+        const padX = 64;
+        const innerW = W - padX * 2;
+
+        ctx.font = `800 44px ${fontMain}`;
+        const titleLines = wrapTextLines(ctx, titleText, innerW);
+        const headerH = 140 + titleLines.length * 58 + 70;
+
+        ctx.font = `500 28px ${fontMain}`;
+        const bodyLines = wrapTextLines(ctx, bodyText, innerW - 64);
+        const bodyLineH = 44;
+        const bodyCardPadY = 42;
+        const bodyCardH = bodyCardPadY * 2 + Math.max(1, bodyLines.length) * bodyLineH;
+
+        // 사진 배치 블록 계측
+        const photos = state.photos;
+        const photoBlocks = [];
+        if (photos.length > 0) {
+          let ordered = [...photos];
+          if (state.unifiedLayout === "heroGrid" && state.coverPhotoId) {
+            const coverIdx = ordered.findIndex((p) => p.id === state.coverPhotoId);
+            if (coverIdx > 0) {
+              const [c] = ordered.splice(coverIdx, 1);
+              ordered.unshift(c);
+            }
+          }
+
+          if (state.unifiedLayout === "single") {
+            ordered.forEach((p, idx) => {
+              const capLines = p.caption.trim() ? wrapTextLinesWithFont(ctx, `500 25px ${fontMain}`, p.caption.trim(), innerW - 44) : [];
+              const capH = capLines.length > 0 ? 28 + capLines.length * 36 : 0;
+              photoBlocks.push({ mode: "full", items: [{ photo: p, idx: idx + 1, capLines, imgW: innerW, imgH: 715, capH }] });
+            });
+          } else {
+            let startIndex = 0;
+            if (state.unifiedLayout === "heroGrid") {
+              const first = ordered[0];
+              const capLines = first.caption.trim() ? wrapTextLinesWithFont(ctx, `500 25px ${fontMain}`, first.caption.trim(), innerW - 44) : [];
+              const capH = capLines.length > 0 ? 28 + capLines.length * 36 : 0;
+              photoBlocks.push({ mode: "full", items: [{ photo: first, idx: 1, capLines, imgW: innerW, imgH: 715, capH }] });
+              startIndex = 1;
+            }
+            const colGap = 24;
+            const colW = (innerW - colGap) / 2;
+            const colImgH = Math.round((colW * 2) / 3);
+            for (let i = startIndex; i < ordered.length; i += 2) {
+              if (i + 1 >= ordered.length) {
+                // 마지막 홀수 1장은 가로 넓게 배치
+                const p = ordered[i];
+                const capLines = p.caption.trim() ? wrapTextLinesWithFont(ctx, `500 25px ${fontMain}`, p.caption.trim(), innerW - 44) : [];
+                const capH = capLines.length > 0 ? 28 + capLines.length * 36 : 0;
+                photoBlocks.push({ mode: "full", items: [{ photo: p, idx: i + 1, capLines, imgW: innerW, imgH: 715, capH }] });
+              } else {
+                const pair = [ordered[i], ordered[i + 1]].map((p, off) => {
+                  const capLines = p.caption.trim() ? wrapTextLinesWithFont(ctx, `500 23px ${fontMain}`, p.caption.trim(), colW - 32) : [];
+                  const capH = capLines.length > 0 ? 24 + capLines.length * 33 : 0;
+                  return { photo: p, idx: i + 1 + off, capLines, imgW: colW, imgH: colImgH, capH };
+                });
+                photoBlocks.push({ mode: "pair", items: pair, colGap });
+              }
+            }
+          }
+        }
+
+        let photosSectionH = 0;
+        if (photoBlocks.length > 0) {
+          photosSectionH += 76; // 섹션 타이틀
+          photoBlocks.forEach((blk) => {
+            if (blk.mode === "full") {
+              const item = blk.items[0];
+              photosSectionH += item.imgH + (item.capH ? item.capH + 10 : 0) + 32;
+            } else {
+              const maxCapH = Math.max(blk.items[0].capH, blk.items[1].capH);
+              photosSectionH += blk.items[0].imgH + (maxCapH ? maxCapH + 10 : 0) + 32;
+            }
+          });
+        }
+
+        const tagLines = tagsText ? wrapTextLinesWithFont(ctx, `700 24px ${fontMain}`, tagsText, innerW - 40) : [];
+        const tagBoxH = tagLines.length > 0 ? 44 + tagLines.length * 34 : 0;
+        const footerH = 112;
+
+        const totalH = headerH + 40 + bodyCardH + (photosSectionH ? 36 + photosSectionH : 28) + (tagBoxH ? tagBoxH + 34 : 0) + footerH;
+        canvas.width = W;
+        canvas.height = totalH;
+        $("unifiedSizeLabel").textContent = `${W} × ${totalH}px (JPG)`;
+
+        // 2단계: 실제 그리기
+        ctx.fillStyle = "#F4F6F9";
+        ctx.fillRect(0, 0, W, totalH);
+
+        // (A) 상단 헤더 배너
+        ctx.fillStyle = palette.hex;
+        ctx.fillRect(0, 0, W, headerH);
+
+        // 사업분류 뱃지 + 기관 라벨
+        const badgeTxt = data.category || "복지관이야기";
+        ctx.font = `700 24px ${fontMain}`;
+        const bw = Math.max(110, ctx.measureText(badgeTxt).width + 44);
+        ctx.fillStyle = palette.badgeBg;
+        roundRectPath(ctx, padX, 46, bw, 44, 22);
+        ctx.fill();
+        ctx.fillStyle = palette.badgeText;
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(badgeTxt, padX + bw / 2, 69);
+
+        ctx.textAlign = "left";
+        ctx.fillStyle = palette.textOnBg;
+        ctx.globalAlpha = 0.88;
+        ctx.font = `700 24px ${fontMain}`;
+        ctx.fillText("강동종합사회복지관 · 복지관이야기", padX + bw + 18, 69);
+        ctx.globalAlpha = 1;
+
+        // 메인 제목
+        ctx.textBaseline = "top";
+        ctx.font = `800 44px ${fontMain}`;
+        titleLines.forEach((ln, i) => {
+          ctx.fillText(ln, padX, 118 + i * 58);
+        });
+
+        // 메타 정보 바 (일자 · 장소 · 인원)
+        const metaItems = [
+          data.eventDate ? `📅 ${formatKoreanDate(data.eventDate)}` : "",
+          data.location ? `📍 ${data.location}` : "",
+          [data.participantGroup, data.participantCount].filter(Boolean).length ? `👥 ${[data.participantGroup, data.participantCount].filter(Boolean).join(" ")}` : ""
+        ].filter(Boolean);
+
+        if (metaItems.length > 0) {
+          ctx.font = `600 24px ${fontMain}`;
+          ctx.globalAlpha = 0.92;
+          ctx.fillText(metaItems.join("    |    "), padX, headerH - 52);
+          ctx.globalAlpha = 1;
+        }
+
+        let curY = headerH + 40;
+
+        // (B) 본문 카드
+        ctx.fillStyle = "#FFFFFF";
+        roundRectPath(ctx, padX, curY, innerW, bodyCardH, 18);
+        ctx.fill();
+        ctx.strokeStyle = "#E2E8F0";
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        // 좌측 포인트 바
+        ctx.fillStyle = palette.hex;
+        roundRectPath(ctx, padX, curY + 24, 8, bodyCardH - 48, 4);
+        ctx.fill();
+
+        ctx.fillStyle = "#111827";
+        ctx.font = `500 28px ${fontMain}`;
+        ctx.textBaseline = "top";
+        bodyLines.forEach((ln, i) => {
+          ctx.fillText(ln, padX + 36, curY + bodyCardPadY + i * bodyLineH);
+        });
+        curY += bodyCardH + 36;
+
+        // (C) 활동 사진 + 하단 관련 내용 섹션
+        if (photoBlocks.length > 0) {
+          // 섹션 헤더
+          ctx.fillStyle = palette.hex;
+          roundRectPath(ctx, padX, curY + 6, 10, 32, 5);
+          ctx.fill();
+          ctx.fillStyle = "#111827";
+          ctx.font = `800 32px ${fontMain}`;
+          ctx.fillText("현장 활동 모습", padX + 24, curY + 2);
+          curY += 76;
+
+          photoBlocks.forEach((blk) => {
+            if (blk.mode === "full") {
+              const item = blk.items[0];
+              drawUnifiedPhotoItem(ctx, item, padX, curY, palette, fontMain, 25, 36);
+              curY += item.imgH + (item.capH ? item.capH + 10 : 0) + 32;
+            } else {
+              const item0 = blk.items[0];
+              const item1 = blk.items[1];
+              const maxCapH = Math.max(item0.capH, item1.capH);
+              drawUnifiedPhotoItem(ctx, item0, padX, curY, palette, fontMain, 23, 33, maxCapH);
+              drawUnifiedPhotoItem(ctx, item1, padX + item0.imgW + blk.colGap, curY, palette, fontMain, 23, 33, maxCapH);
+              curY += item0.imgH + (maxCapH ? maxCapH + 10 : 0) + 32;
+            }
+          });
+        } else {
+          curY += 28;
+        }
+
+        // (D) 해시태그 바
+        if (tagLines.length > 0) {
+          ctx.fillStyle = palette.softBg;
+          roundRectPath(ctx, padX, curY, innerW, tagBoxH, 14);
+          ctx.fill();
+          ctx.fillStyle = palette.accentText;
+          ctx.font = `700 24px ${fontMain}`;
+          ctx.textBaseline = "top";
+          tagLines.forEach((ln, i) => {
+            ctx.fillText(ln, padX + 22, curY + 22 + i * 34);
+          });
+          curY += tagBoxH + 34;
+        }
+
+        // (E) 하단 기관 공식 푸터
+        const fY = totalH - footerH;
+        ctx.fillStyle = "#FFFFFF";
+        ctx.fillRect(0, fY, W, footerH);
+        ctx.fillStyle = palette.hex;
+        ctx.fillRect(0, fY, W, 4);
+
+        drawBrandSymbolVector(ctx, padX, fY + 22, 68);
+        ctx.textAlign = "left";
+        ctx.textBaseline = "middle";
+        ctx.fillStyle = "#111827";
+        ctx.font = `800 26px ${fontMain}`;
+        ctx.fillText("강동구립 · 강동종합사회복지관", padX + 86, fY + 42);
+        ctx.fillStyle = "#4B5563";
+        ctx.font = `600 21px ${fontMain}`;
+        ctx.fillText("사회복지법인 기아대책 | 감사드림", padX + 86, fY + 74);
+
+        if (data.departmentContact) {
+          ctx.textAlign = "right";
+          ctx.fillStyle = "#374151";
+          ctx.font = `700 22px ${fontMain}`;
+          ctx.fillText(`문의: ${data.departmentContact}`, W - padX, fY + 56);
+        }
+      }
+
+      function wrapTextLinesWithFont(ctx, fontSpec, text, maxWidth) {
+        ctx.save();
+        ctx.font = fontSpec;
+        const res = wrapTextLines(ctx, text, maxWidth);
+        ctx.restore();
+        return res;
+      }
+
+      function drawUnifiedPhotoItem(ctx, item, x, y, palette, fontMain, capFontSize, capLineH, forcedCapH = 0) {
+        // 사진 카드
+        ctx.save();
+        roundRectPath(ctx, x, y, item.imgW, item.imgH, 16);
+        ctx.clip();
+        if (item.photo.displayImg) {
+          ctx.drawImage(item.photo.displayImg, x, y, item.imgW, item.imgH);
+        }
+        ctx.restore();
+
+        // 테두리
+        ctx.save();
+        roundRectPath(ctx, x, y, item.imgW, item.imgH, 16);
+        ctx.strokeStyle = "#CBD5E1";
+        ctx.lineWidth = 2;
+        ctx.stroke();
+        ctx.restore();
+
+        // 사진 하단 관련 내용 박스
+        const drawCapH = forcedCapH || item.capH;
+        if (item.capLines.length > 0 && drawCapH > 0) {
+          const capY = y + item.imgH + 10;
+          ctx.fillStyle = "#FFFFFF";
+          roundRectPath(ctx, x, capY, item.imgW, drawCapH, 12);
+          ctx.fill();
+          ctx.strokeStyle = "#E2E8F0";
+          ctx.lineWidth = 1.5;
+          ctx.stroke();
+
+          ctx.fillStyle = "#1F2937";
+          ctx.font = `500 ${capFontSize}px ${fontMain}`;
+          ctx.textAlign = "left";
+          ctx.textBaseline = "top";
+          item.capLines.forEach((ln, i) => {
+            ctx.fillText(ln, x + 20, capY + 14 + i * capLineH);
+          });
+        }
+      }
+
+      /* =========================================================
+       * 10. ② 홈페이지 대표 썸네일 (1200×800)
+       * ========================================================= */
+      function renderThumbnailCanvas() {
+        const canvas = $("thumbnailCanvas");
+        const ctx = canvas.getContext("2d");
+        const W = 1200, H = 800, headerH = 240, photoH = 560;
+        const palette = BRAND_PALETTES[state.themeColor];
+        const fontMain = '"Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif';
+
+        ctx.clearRect(0, 0, W, H);
+        ctx.fillStyle = palette.hex;
+        ctx.fillRect(0, 0, W, headerH);
+
+        const badgeText = $("thumbBadgeText").value.trim() || getCategoryValue() || "복지관이야기";
+        ctx.font = `700 26px ${fontMain}`;
+        const pillW = Math.max(120, ctx.measureText(badgeText).width + 52);
+        const pillH = 50, pillX = W - 48 - pillW, pillY = 36;
+
+        ctx.fillStyle = palette.badgeBg;
+        roundRectPath(ctx, pillX, pillY, pillW, pillH, 25);
+        ctx.fill();
+        ctx.fillStyle = palette.badgeText;
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(badgeText, pillX + pillW / 2, pillY + pillH / 2 + 1);
+
+        const subtitle = $("thumbSubtitleText").value.trim() || $("programName").value.trim() || "강동종합사회복지관 프로그램";
+        ctx.textAlign = "left";
+        ctx.textBaseline = "top";
+        ctx.fillStyle = palette.textOnBg;
+        ctx.globalAlpha = 0.88;
+        ctx.font = `700 28px ${fontMain}`;
+        ctx.fillText(wrapTextLines(ctx, subtitle, pillX - 76)[0] || "", 52, 42);
+        ctx.globalAlpha = 1;
+
+        const mainTitle = $("thumbMainTitle").value.trim() || $("programName").value.trim() || "함께 만들어가는 따뜻한 복지관 이야기";
+        let titleFontSize = 54;
+        ctx.font = `800 ${titleFontSize}px ${fontMain}`;
+        let titleLines = wrapTextLines(ctx, mainTitle, W - 104);
+        if (titleLines.length > 2) {
+          titleFontSize = 44;
+          ctx.font = `800 ${titleFontSize}px ${fontMain}`;
+          titleLines = wrapTextLines(ctx, mainTitle, W - 104).slice(0, 2);
+        }
+        ctx.fillStyle = palette.textOnBg;
+        const startY = titleLines.length === 1 ? 116 : 96;
+        titleLines.forEach((ln, i) => ctx.fillText(ln, 52, startY + i * (titleFontSize + 10)));
+
+        const coverPhoto = state.photos.find((p) => p.id === state.coverPhotoId) || state.photos[0];
+        if (coverPhoto && coverPhoto.displayImg) {
+          drawImageCoverWithTransform(ctx, coverPhoto.displayImg, 0, headerH, W, photoH, state.thumbTransform);
+        } else {
+          ctx.fillStyle = "#E5E7EB";
+          ctx.fillRect(0, headerH, W, photoH);
+          ctx.fillStyle = "#6B7280";
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          ctx.font = `700 32px ${fontMain}`;
+          ctx.fillText("2단계에서 활동 사진을 첨부하면 여기에 배치됩니다", W / 2, headerH + photoH / 2);
+        }
+      }
+
+      /* =========================================================
+       * 11. ③ 인스타그램 카드뉴스 (1:1 / 4:5)
+       * ========================================================= */
+      function createDefaultSlides() {
+        const data = getFormData();
+        const prog = data.programName || "강동종합사회복지관 소식";
+        const subMeta = [data.eventDate ? formatKoreanDate(data.eventDate) : "", data.location].filter(Boolean).join(" · ") || "강동종합사회복지관";
+        const memoLines = parseMemoLines(data.memo);
+        const coverPhotoId = state.coverPhotoId || (state.photos[0] ? state.photos[0].id : null);
+
+        const slides = [{
+          id: "slide_cover", type: "cover", title: prog, body: subMeta,
+          photoId: coverPhotoId, transform: { x: 0, y: 0, zoom: 100 }
+        }];
+
+        const bodyPhotos = state.photos.slice(0, 8);
+        if (bodyPhotos.length > 0) {
+          bodyPhotos.forEach((photo, idx) => {
+            slides.push({
+              id: `slide_body_${idx}`, type: "body",
+              title: `${prog} #${idx + 1}`,
+              body: photo.caption.trim() || memoLines[idx] || memoLines[0] || `${prog} 현장 이야기 (${idx + 1})`,
+              photoId: photo.id, transform: { x: 0, y: 0, zoom: 100 }
+            });
+          });
+        } else {
+          slides.push({
+            id: "slide_body_0", type: "body", title: "활동 이야기",
+            body: memoLines.slice(0, 2).join(" ") || "사진을 추가하면 슬라이드가 자동 구성됩니다.",
+            photoId: null, transform: { x: 0, y: 0, zoom: 100 }
+          });
+        }
+
+        slides.push({
+          id: "slide_ending", type: "ending",
+          title: "함께해 주셔서 감사합니다",
+          body: data.futurePlan || "앞으로도 지역주민과 따뜻하게 동행하는 강동종합사회복지관이 되겠습니다.",
+          photoId: null, transform: { x: 0, y: 0, zoom: 100 }
+        });
+
+        state.cardSlides = slides;
+        state.activeCardIndex = 0;
+      }
+
+      function syncCardSlidesWithPhotos() {
+        if (state.cardSlides.length === 0) { createDefaultSlides(); return; }
+        const cover = state.cardSlides.find((s) => s.type === "cover");
+        if (cover && (!cover.photoId || !state.photos.some((p) => p.id === cover.photoId))) {
+          cover.photoId = state.coverPhotoId || (state.photos[0] ? state.photos[0].id : null);
+        }
+        const existingBodies = state.cardSlides.filter((s) => s.type === "body");
+        const ending = state.cardSlides.find((s) => s.type === "ending");
+        const data = getFormData();
+        const prog = data.programName || "강동종합사회복지관 소식";
+        const memoLines = parseMemoLines(data.memo);
+
+        const newBodies = state.photos.slice(0, 8).map((ph, idx) => {
+          const prev = existingBodies.find((b) => b.photoId === ph.id) || existingBodies[idx];
+          return {
+            id: prev ? prev.id : `slide_body_${idx}_${Date.now()}`,
+            type: "body",
+            title: prev ? prev.title : `${prog} #${idx + 1}`,
+            body: ph.caption.trim() || (prev ? prev.body : (memoLines[idx] || `${prog} 현장 모습`)),
+            photoId: ph.id,
+            transform: prev ? { ...prev.transform } : { x: 0, y: 0, zoom: 100 }
+          };
+        });
+        if (newBodies.length === 0) {
+          newBodies.push(existingBodies[0] || {
+            id: "slide_body_0", type: "body", title: "활동 이야기",
+            body: memoLines.slice(0, 2).join(" ") || "현장 사진과 활동 내용을 채워보세요.",
+            photoId: null, transform: { x: 0, y: 0, zoom: 100 }
+          });
+        }
+        state.cardSlides = [
+          cover || { id: "slide_cover", type: "cover", title: prog, body: formatKoreanDate(data.eventDate), photoId: state.coverPhotoId, transform: { x: 0, y: 0, zoom: 100 } },
+          ...newBodies,
+          ending || { id: "slide_ending", type: "ending", title: "함께해 주셔서 감사합니다", body: "앞으로도 지역주민과 따뜻하게 동행하겠습니다.", photoId: null, transform: { x: 0, y: 0, zoom: 100 } }
+        ];
+        if (state.activeCardIndex >= state.cardSlides.length) state.activeCardIndex = state.cardSlides.length - 1;
+      }
+
+      function syncCardSlidesWithDraft() {
+        createDefaultSlides();
+        renderCardControls();
+        renderCardNewsCanvas();
+      }
+
+      function drawCardFooterBar(ctx, W, H, footerH, bgColor) {
+        const fontMain = '"Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif';
+        ctx.fillStyle = "#FFFFFF";
+        ctx.fillRect(0, H - footerH, W, footerH);
+        ctx.fillStyle = bgColor;
+        ctx.fillRect(0, H - footerH, W, 4);
+        drawBrandSymbolVector(ctx, 42, H - footerH + 16, 56);
+        ctx.textAlign = "left";
+        ctx.textBaseline = "middle";
+        ctx.fillStyle = "#111827";
+        ctx.font = `800 25px ${fontMain}`;
+        ctx.fillText("강동종합사회복지관", 112, H - footerH / 2 + 1);
+        ctx.textAlign = "right";
+        ctx.fillStyle = "#4B5563";
+        ctx.font = `700 21px ${fontMain}`;
+        ctx.fillText("사회복지법인 기아대책 | 감사드림", W - 44, H - footerH / 2 + 1);
+      }
+
+      function renderCardSlideToCanvas(canvas, slide, ratioKey) {
+        const W = 1080, H = ratioKey === "4:5" ? 1350 : 1080, footerH = 82;
+        canvas.width = W; canvas.height = H;
+        const ctx = canvas.getContext("2d");
+        const palette = BRAND_PALETTES[state.themeColor];
+        const fontMain = '"Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif';
+        let overflowWarning = "";
+
+        ctx.clearRect(0, 0, W, H);
+        ctx.fillStyle = "#FFFFFF";
+        ctx.fillRect(0, 0, W, H);
+        const photo = state.photos.find((p) => p.id === slide.photoId) || null;
+        const categoryText = $("thumbBadgeText").value.trim() || getCategoryValue() || "복지관이야기";
+
+        if (slide.type === "cover") {
+          const topH = ratioKey === "4:5" ? 410 : 340;
+          const photoH = H - topH - footerH;
+          ctx.fillStyle = palette.hex;
+          ctx.fillRect(0, 0, W, topH);
+
+          ctx.font = `700 24px ${fontMain}`;
+          const bw = Math.max(120, ctx.measureText(categoryText).width + 48);
+          ctx.fillStyle = palette.badgeBg;
+          roundRectPath(ctx, 56, 44, bw, 46, 23);
+          ctx.fill();
+          ctx.fillStyle = palette.badgeText;
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          ctx.fillText(categoryText, 56 + bw / 2, 68);
+
+          let fSize = 60;
+          ctx.font = `800 ${fSize}px ${fontMain}`;
+          let lines = wrapTextLines(ctx, slide.title || "강동종합사회복지관", W - 112);
+          if (lines.length > 2) { fSize = 48; ctx.font = `800 ${fSize}px ${fontMain}`; lines = wrapTextLines(ctx, slide.title || "", W - 112); }
+          if (lines.length > 3) { overflowWarning = "표지 제목이 길어 3줄로 표시됩니다."; lines = lines.slice(0, 3); }
+          ctx.textAlign = "left";
+          ctx.textBaseline = "top";
+          ctx.fillStyle = palette.textOnBg;
+          lines.forEach((ln, i) => ctx.fillText(ln, 56, 118 + i * (fSize + 12)));
+
+          ctx.font = `600 27px ${fontMain}`;
+          ctx.globalAlpha = 0.9;
+          ctx.fillText(slide.body || "", 56, topH - 58);
+          ctx.globalAlpha = 1;
+
+          if (photo && photo.displayImg) drawImageCoverWithTransform(ctx, photo.displayImg, 0, topH, W, photoH, slide.transform);
+          else {
+            ctx.fillStyle = palette.softBg; ctx.fillRect(0, topH, W, photoH);
+            ctx.fillStyle = "#6B7280"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+            ctx.font = `700 30px ${fontMain}`;
+            ctx.fillText("사진을 첨부하거나 선택해 주세요", W / 2, topH + photoH / 2);
+          }
+          drawCardFooterBar(ctx, W, H, footerH, palette.hex);
+        } else if (slide.type === "body") {
+          const pad = 44, photoH = ratioKey === "4:5" ? 680 : 540;
+          const textBoxY = pad + photoH + 26, textBoxH = H - footerH - textBoxY - 18;
+          ctx.fillStyle = palette.hex;
+          ctx.fillRect(0, 0, W, 14);
+
+          if (photo && photo.displayImg) {
+            ctx.save(); roundRectPath(ctx, pad, pad, W - pad * 2, photoH, 20); ctx.clip();
+            drawImageCoverWithTransform(ctx, photo.displayImg, pad, pad, W - pad * 2, photoH, slide.transform);
+            ctx.restore();
+          } else {
+            ctx.fillStyle = palette.softBg; roundRectPath(ctx, pad, pad, W - pad * 2, photoH, 20); ctx.fill();
+            ctx.fillStyle = "#6B7280"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+            ctx.font = `700 28px ${fontMain}`;
+            ctx.fillText("연결된 사진이 없습니다", W / 2, pad + photoH / 2);
+          }
+
+          ctx.textAlign = "left"; ctx.textBaseline = "top";
+          ctx.fillStyle = palette.accentText;
+          ctx.font = `800 32px ${fontMain}`;
+          ctx.fillText(slide.title || "", pad + 6, textBoxY);
+
+          let bodyFont = 34, bodyLines = [];
+          while (bodyFont >= 24) {
+            ctx.font = `600 ${bodyFont}px ${fontMain}`;
+            bodyLines = wrapTextLines(ctx, slide.body || "", W - pad * 2 - 12);
+            if (bodyLines.length * (bodyFont + 14) <= textBoxH - 52) break;
+            bodyFont -= 2;
+          }
+          const maxLines = Math.max(1, Math.floor((textBoxH - 52) / (bodyFont + 14)));
+          if (bodyLines.length > maxLines) {
+            overflowWarning = `글이 길어 일부가 생략되었습니다(${bodyLines.length - maxLines}줄 초과).`;
+            bodyLines = bodyLines.slice(0, maxLines);
+            bodyLines[maxLines - 1] = bodyLines[maxLines - 1].slice(0, -1) + "…";
+          }
+          ctx.fillStyle = "#111827";
+          bodyLines.forEach((ln, i) => ctx.fillText(ln, pad + 6, textBoxY + 52 + i * (bodyFont + 14)));
+          drawCardFooterBar(ctx, W, H, footerH, palette.hex);
+        } else {
+          ctx.fillStyle = palette.hex;
+          ctx.fillRect(0, 0, W, H - footerH);
+          const cardPad = 76, cardH = H - footerH - cardPad * 2;
+          ctx.fillStyle = "#FFFFFF";
+          roundRectPath(ctx, cardPad, cardPad, W - cardPad * 2, cardH, 28);
+          ctx.fill();
+          drawBrandSymbolVector(ctx, W / 2 - 60, cardPad + 86, 120);
+          ctx.textAlign = "center"; ctx.textBaseline = "top";
+          ctx.fillStyle = "#111827";
+          ctx.font = `800 48px ${fontMain}`;
+          const titleLines = wrapTextLines(ctx, slide.title || "함께해 주셔서 감사합니다", W - cardPad * 2 - 90);
+          titleLines.forEach((ln, i) => ctx.fillText(ln, W / 2, cardPad + 246 + i * 60));
+          ctx.fillStyle = "#4B5563";
+          ctx.font = `600 32px ${fontMain}`;
+          const bodyLines = wrapTextLines(ctx, slide.body || "", W - cardPad * 2 - 110);
+          bodyLines.slice(0, 5).forEach((ln, i) => ctx.fillText(ln, W / 2, cardPad + 266 + titleLines.length * 60 + i * 48));
+          const contact = $("departmentContact").value.trim();
+          if (contact) {
+            ctx.fillStyle = palette.accentText;
+            ctx.font = `700 26px ${fontMain}`;
+            ctx.fillText(`문의: 강동종합사회복지관 ${contact}`, W / 2, cardPad + cardH - 86);
+          }
+          drawCardFooterBar(ctx, W, H, footerH, palette.hex);
+        }
+        return overflowWarning;
+      }
+
+      function renderCardNewsCanvas() {
+        if (state.cardSlides.length === 0) createDefaultSlides();
+        const slide = state.cardSlides[state.activeCardIndex] || state.cardSlides[0];
+        $("cardOverflowWarn").textContent = renderCardSlideToCanvas($("cardNewsCanvas"), slide, state.cardRatio);
+      }
+
+      function renderCardControls() {
+        const strip = $("cardSlideStrip");
+        strip.innerHTML = "";
+        state.cardSlides.forEach((slide, idx) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = `slide-pill${idx === state.activeCardIndex ? " active" : ""}`;
+          btn.textContent = slide.type === "cover" ? "표지" : slide.type === "ending" ? "엔딩" : `본문 ${idx}`;
+          btn.addEventListener("click", () => {
+            state.activeCardIndex = idx;
+            renderCardControls();
+            renderCardNewsCanvas();
+          });
+          strip.appendChild(btn);
+        });
+        const cur = state.cardSlides[state.activeCardIndex] || state.cardSlides[0];
+        if (!cur) return;
+        $("cardSlideTitle").value = cur.title;
+        $("cardSlideBody").value = cur.body;
+        const sel = $("cardSlidePhotoSelect");
+        sel.innerHTML = '<option value="">사진 없음</option>';
+        state.photos.forEach((ph, i) => {
+          const opt = document.createElement("option");
+          opt.value = ph.id;
+          opt.textContent = `${i + 1}번 사진 (${ph.name})`;
+          sel.appendChild(opt);
+        });
+        sel.value = cur.photoId || "";
+        sel.disabled = cur.type === "ending";
+        $("cardPhotoTransformPanel").classList.toggle("hidden", cur.type === "ending" || !cur.photoId);
+        $("btnDeleteCardSlide").disabled = cur.type !== "body" || state.cardSlides.filter((s) => s.type === "body").length <= 1;
+        $("cardOffsetX").value = cur.transform.x;
+        $("cardOffsetY").value = cur.transform.y;
+        $("cardZoom").value = cur.transform.zoom;
+        $("cardOffsetXVal").textContent = `${Math.round(cur.transform.x)}px`;
+        $("cardOffsetYVal").textContent = `${Math.round(cur.transform.y)}px`;
+        $("cardZoomVal").textContent = `${Math.round(cur.transform.zoom)}%`;
+      }
+
+      function attachCanvasPhotoDrag(canvasEl, getTransform, onUpdate) {
+        let drag = { active: false, lastX: 0, lastY: 0 };
+        const start = (cx, cy) => { drag = { active: true, lastX: cx, lastY: cy }; };
+        const move = (cx, cy) => {
+          if (!drag.active) return;
+          const rect = canvasEl.getBoundingClientRect();
+          const t = getTransform();
+          if (!t) return;
+          t.x = Math.max(-400, Math.min(400, t.x + (cx - drag.lastX) * (canvasEl.width / rect.width)));
+          t.y = Math.max(-400, Math.min(400, t.y + (cy - drag.lastY) * (canvasEl.height / rect.height)));
+          drag.lastX = cx; drag.lastY = cy;
+          onUpdate();
+        };
+        const end = () => { drag.active = false; };
+        canvasEl.addEventListener("mousedown", (e) => start(e.clientX, e.clientY));
+        window.addEventListener("mousemove", (e) => move(e.clientX, e.clientY));
+        window.addEventListener("mouseup", end);
+        canvasEl.addEventListener("touchstart", (e) => { if (e.touches[0]) { e.preventDefault(); start(e.touches[0].clientX, e.touches[0].clientY); } }, { passive: false });
+        canvasEl.addEventListener("touchmove", (e) => { if (e.touches[0] && drag.active) { e.preventDefault(); move(e.touches[0].clientX, e.touches[0].clientY); } }, { passive: false });
+        window.addEventListener("touchend", end);
+      }
+
+      /* =========================================================
+       * 12. 실시간 연동 & 이벤트 바인딩
+       * ========================================================= */
+      function switchStudioTab(tabKey) {
+        state.activeTab = tabKey;
+        document.querySelectorAll(".studio-tab").forEach((t) => {
+          const active = t.dataset.tab === tabKey;
+          t.classList.toggle("active", active);
+          t.setAttribute("aria-selected", String(active));
+        });
+        $("paneUnified").classList.toggle("hidden", tabKey !== "unified");
+        $("paneThumbnail").classList.toggle("hidden", tabKey !== "thumbnail");
+        $("paneCardNews").classList.toggle("hidden", tabKey !== "cardnews");
+        if (tabKey === "cardnews") { renderCardControls(); renderCardNewsCanvas(); }
+        else if (tabKey === "thumbnail") renderThumbnailCanvas();
+        else renderUnifiedPostCanvas();
+      }
+
+      function syncLiveTitlesFromForm() {
+        const prog = $("programName").value.trim();
+        const cat = getCategoryValue();
+        if ($("thumbBadgeText").dataset.manual !== "1") $("thumbBadgeText").value = cat;
+        if ($("thumbSubtitleText").dataset.manual !== "1") $("thumbSubtitleText").value = prog;
+        if ($("thumbMainTitle").dataset.manual !== "1") {
+          const memoLines = parseMemoLines($("activityMemo").value);
+          $("thumbMainTitle").value = memoLines[0] || prog || "";
+        }
+        renderHashtagChips();
+        renderAllPreviews();
+        updateReviewNeededBox();
+      }
+
+      function renderAllPreviews() {
+        renderUnifiedPostCanvas();
+        renderThumbnailCanvas();
+        renderCardNewsCanvas();
+      }
+
+      function initFormOptions() {
+        const dl = $("programNameList");
+        PROGRAM_SUGGESTIONS.forEach((p) => {
+          const opt = document.createElement("option");
+          opt.value = p;
+          dl.appendChild(opt);
+        });
+        const catSel = $("categorySelect");
+        BUSINESS_CATEGORIES.forEach((c) => {
+          const opt = document.createElement("option");
+          opt.value = c.value;
+          opt.textContent = c.label;
+          catSel.appendChild(opt);
+        });
+        $("eventDate").value = getTodayISO();
+
+        const chkWrap = $("checklistContainer");
+        CHECKLIST_ITEMS.forEach((text, i) => {
+          const lbl = document.createElement("label");
+          lbl.className = "checklist-item";
+          lbl.innerHTML = `<input type="checkbox" data-chk-idx="${i}" /><span>${text}</span>`;
+          lbl.querySelector("input").addEventListener("change", (e) => {
+            state.checklist[i] = e.target.checked;
+            $("checklistStatus").textContent = `${state.checklist.filter(Boolean).length} / ${CHECKLIST_ITEMS.length} 확인`;
+          });
+          chkWrap.appendChild(lbl);
+        });
+      }
+
+      function initEvents() {
+        ["programName", "categoryCustom", "eventDate", "eventLocation", "participantGroup", "participantCount", "activityMemo", "partnerInfo", "departmentContact", "verifiedQuotes", "futurePlan"]
+          .forEach((id) => {
+            $(id).addEventListener("input", () => {
+              if (id === "activityMemo" && $("activityMemo").value.trim()) $("step1GuardrailMsg").classList.add("hidden");
+              syncLiveTitlesFromForm();
+            });
+          });
+
+        $("postTitle").addEventListener("input", renderUnifiedPostCanvas);
+        $("categorySelect").addEventListener("change", () => {
+          $("categoryCustom").classList.toggle("hidden", $("categorySelect").value !== "__custom__");
+          syncLiveTitlesFromForm();
+        });
+        $("contentType").addEventListener("change", () => {
+          renderHashtagChips();
+          renderUnifiedPostCanvas();
+          updateReviewNeededBox();
+        });
+
+        $("btnSavePreset").addEventListener("click", savePreset);
+        $("btnLoadPreset").addEventListener("click", () => loadPreset(false));
+        $("btnClearPreset").addEventListener("click", clearPreset);
+
+        // 사진 업로드
+        const dropzone = $("photoDropzone"), input = $("photoInput");
+        dropzone.addEventListener("click", () => input.click());
+        dropzone.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); input.click(); } });
+        input.addEventListener("change", (e) => { handlePhotoFiles(e.target.files); input.value = ""; });
+        dropzone.addEventListener("dragover", (e) => { e.preventDefault(); dropzone.classList.add("dragover"); });
+        dropzone.addEventListener("dragleave", () => dropzone.classList.remove("dragover"));
+        dropzone.addEventListener("drop", (e) => { e.preventDefault(); dropzone.classList.remove("dragover"); handlePhotoFiles(e.dataTransfer.files); });
+
+        $("btnAutoFillCaptions").addEventListener("click", () => {
+          const lines = parseMemoLines($("activityMemo").value);
+          if (lines.length === 0) {
+            showToast("먼저 1단계에 핵심 활동 메모를 입력해 주세요.");
+            return;
+          }
+          state.photos.forEach((ph, idx) => {
+            if (!ph.caption.trim() && lines[idx]) ph.caption = lines[idx];
+          });
+          renderPhotoGrid();
+          renderUnifiedPostCanvas();
+          showToast("메모 내용을 사진 하단 설명에 채웠습니다.");
+        });
+
+        $("btnDownloadAllPhotos").addEventListener("click", () => {
+          state.photos.forEach((ph, idx) => {
+            setTimeout(() => downloadDataUrl(ph.displayDataUrl, createSafeFilename(`보정사진_${String(idx + 1).padStart(2, "0")}`, "jpg")), idx * 180);
+          });
+          showToast(`보정 사진 ${state.photos.length}장 저장을 시작했습니다.`);
+        });
+
+        // 초안 생성 & 말투 다듬기
+        $("btnGenerateDraft").addEventListener("click", () => {
+          if (state.homepageEditedManually && $("homepageBody").value.trim()) {
+            $("draftOverwriteNotice").classList.remove("hidden");
+            return;
+          }
+          if (generateDraftContent()) showToast("활동 초안을 생성했습니다.");
+        });
+        $("btnConfirmOverwrite").addEventListener("click", () => {
+          $("draftOverwriteNotice").classList.add("hidden");
+          if (generateDraftContent()) showToast("활동 초안을 다시 생성했습니다.");
+        });
+        $("btnCancelOverwrite").addEventListener("click", () => $("draftOverwriteNotice").classList.add("hidden"));
+
+        document.querySelectorAll(".tone-pill").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            document.querySelectorAll(".tone-pill").forEach((b) => b.classList.toggle("active", b === btn));
+            state.toneStyle = btn.dataset.style;
+            if ($("activityMemo").value.trim()) {
+              generateDraftContent(state.toneStyle);
+              showToast(`‘${btn.textContent}’ 말투로 다듬었습니다.`);
+            }
+          });
+        });
+
+        $("homepageBody").addEventListener("input", () => {
+          if (state.draftGeneratedOnce) state.homepageEditedManually = true;
+          updateHomepageCharCount();
+          renderUnifiedPostCanvas();
+        });
+
+        // 커스텀 해시태그 추가
+        $("hashtagCustomInput").addEventListener("keydown", (e) => {
+          if (e.key === "Enter") {
+            e.preventDefault();
+            const raw = e.target.value.trim();
+            if (!raw) return;
+            raw.split(/\s+/).forEach((tok) => {
+              const tag = tok.startsWith("#") ? tok : `#${tok}`;
+              if (tag.length > 1) {
+                if (!state.customHashtags.includes(tag)) state.customHashtags.push(tag);
+                if (!state.selectedHashtags.includes(tag)) state.selectedHashtags.push(tag);
+              }
+            });
+            e.target.value = "";
+            renderHashtagChips();
+            renderUnifiedPostCanvas();
+            if ($("homepageBody").value.trim()) syncInstaFromHomepage(true);
+          }
+        });
+
+        const copyToClipboard = async (text, label) => {
+          if (!text.trim()) { showToast(`복사할 ${label} 내용이 없습니다.`); return; }
+          try {
+            await navigator.clipboard.writeText(text);
+            showToast(`${label}을(를) 복사했습니다.`);
+          } catch {
+            showToast("클립보드 자동 복사가 차단되었습니다. 직접 선택해 복사해 주세요.");
+          }
+        };
+
+        const copyHomepageFn = () => {
+          const full = [$("postTitle").value.trim(), $("homepageBody").value.trim(), getSelectedHashtagString()].filter(Boolean).join("\n\n");
+          copyToClipboard(full, "제목·본문·해시태그");
+        };
+        $("btnCopyHomepage").addEventListener("click", copyHomepageFn);
+        $("btnCopyHomepageFromStudio").addEventListener("click", copyHomepageFn);
+        $("btnCopyHashtags").addEventListener("click", () => copyToClipboard(getSelectedHashtagString(), "해시태그"));
+        $("btnSyncInsta").addEventListener("click", () => syncInstaFromHomepage(false));
+        $("btnCopyInsta").addEventListener("click", () => copyToClipboard($("instaCaption").value, "인스타 캡션"));
+        $("btnCopyAiPrompt").addEventListener("click", () => copyToClipboard(buildAiPromptText(), "가이드 기반 AI 요청문"));
+
+        // ★ 하단 원클릭 '게시물 생성' 버튼 (통합 JPG 레이아웃 생성 + 탭 전환)
+        $("btnPublishAll").addEventListener("click", () => {
+          if (state.editingMosaicPhotoId) closeRightPaneMosaicEditor(false);
+          if (!$("homepageBody").value.trim()) {
+            if (!generateDraftContent()) return;
+          } else {
+            renderHashtagChips();
+            renderUnifiedPostCanvas();
+          }
+          switchStudioTab("unified");
+          showToast("하나의 통합 게시물 레이아웃(JPG)을 생성했습니다. 다운로드 후 홈페이지에 바로 올리세요!");
+        });
+
+        // 우측 통합 JPG 배치 옵션 & 다운로드
+        document.querySelectorAll("[data-layout]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            state.unifiedLayout = btn.dataset.layout;
+            document.querySelectorAll("[data-layout]").forEach((b) => b.classList.toggle("btn-primary", b === btn));
+            renderUnifiedPostCanvas();
+          });
+        });
+
+        $("btnDownloadUnifiedJpg").addEventListener("click", () => {
+          renderUnifiedPostCanvas();
+          downloadDataUrl($("unifiedPostCanvas").toDataURL("image/jpeg", 0.94), createSafeFilename("통합게시물", "jpg"));
+          showToast("통합 게시물(JPG)을 다운로드했습니다!");
+        });
+
+        // 우측 탭 & 팔레트
+        document.querySelectorAll(".studio-tab").forEach((tab) => {
+          tab.addEventListener("click", () => switchStudioTab(tab.dataset.tab));
+        });
+        document.querySelectorAll(".swatch-btn").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            state.themeColor = btn.dataset.color;
+            document.querySelectorAll(".swatch-btn").forEach((b) => b.classList.toggle("active", b === btn));
+            renderAllPreviews();
+          });
+        });
+
+        // 썸네일
+        ["thumbBadgeText", "thumbSubtitleText", "thumbMainTitle"].forEach((id) => {
+          $(id).addEventListener("input", () => { $(id).dataset.manual = $(id).value.trim() ? "1" : ""; renderThumbnailCanvas(); });
+        });
+        const syncThumbSliders = () => {
+          $("thumbOffsetX").value = state.thumbTransform.x;
+          $("thumbOffsetY").value = state.thumbTransform.y;
+          $("thumbZoom").value = state.thumbTransform.zoom;
+          $("thumbOffsetXVal").textContent = `${Math.round(state.thumbTransform.x)}px`;
+          $("thumbOffsetYVal").textContent = `${Math.round(state.thumbTransform.y)}px`;
+          $("thumbZoomVal").textContent = `${Math.round(state.thumbTransform.zoom)}%`;
+          renderThumbnailCanvas();
+        };
+        $("thumbOffsetX").addEventListener("input", (e) => { state.thumbTransform.x = Number(e.target.value); syncThumbSliders(); });
+        $("thumbOffsetY").addEventListener("input", (e) => { state.thumbTransform.y = Number(e.target.value); syncThumbSliders(); });
+        $("thumbZoom").addEventListener("input", (e) => { state.thumbTransform.zoom = Number(e.target.value); syncThumbSliders(); });
+        $("btnResetThumbTransform").addEventListener("click", () => { state.thumbTransform = { x: 0, y: 0, zoom: 100 }; syncThumbSliders(); });
+        attachCanvasPhotoDrag($("thumbnailCanvas"), () => state.thumbTransform, syncThumbSliders);
+        $("btnSaveThumbnailJpg").addEventListener("click", () => {
+          renderThumbnailCanvas();
+          downloadDataUrl($("thumbnailCanvas").toDataURL("image/jpeg", 0.94), createSafeFilename("대표썸네일", "jpg"));
+          showToast("대표 썸네일(JPG)을 저장했습니다.");
+        });
+        $("btnSaveThumbnailPng").addEventListener("click", () => {
+          renderThumbnailCanvas();
+          downloadDataUrl($("thumbnailCanvas").toDataURL("image/png"), createSafeFilename("대표썸네일", "png"));
+          showToast("대표 썸네일(PNG)을 저장했습니다.");
+        });
+
+        // 카드뉴스
+        const setRatio = (ratio) => {
+          state.cardRatio = ratio;
+          $("btnRatio1x1").classList.toggle("btn-primary", ratio === "1:1");
+          $("btnRatio4x5").classList.toggle("btn-primary", ratio === "4:5");
+          renderCardNewsCanvas();
+        };
+        $("btnRatio1x1").addEventListener("click", () => setRatio("1:1"));
+        $("btnRatio4x5").addEventListener("click", () => setRatio("4:5"));
+        $("btnRebuildCards").addEventListener("click", () => { createDefaultSlides(); renderCardControls(); renderCardNewsCanvas(); showToast("카드뉴스 슬라이드를 재구성했습니다."); });
+        $("btnAddCardSlide").addEventListener("click", () => {
+          if (state.cardSlides.length >= 10) { showToast("최대 10장까지 구성할 수 있습니다."); return; }
+          const endingIdx = state.cardSlides.findIndex((s) => s.type === "ending");
+          const insertIdx = endingIdx >= 0 ? endingIdx : state.cardSlides.length;
+          state.cardSlides.splice(insertIdx, 0, {
+            id: `slide_body_add_${Date.now()}`, type: "body",
+            title: `${$("programName").value.trim() || "활동 소식"} #${state.cardSlides.filter((s) => s.type === "body").length + 1}`,
+            body: "추가할 내용을 입력하세요.", photoId: state.photos[0] ? state.photos[0].id : null, transform: { x: 0, y: 0, zoom: 100 }
+          });
+          state.activeCardIndex = insertIdx;
+          renderCardControls(); renderCardNewsCanvas();
+        });
+        $("btnDeleteCardSlide").addEventListener("click", () => {
+          const cur = state.cardSlides[state.activeCardIndex];
+          if (!cur || cur.type !== "body") return;
+          state.cardSlides.splice(state.activeCardIndex, 1);
+          state.activeCardIndex = Math.max(0, state.activeCardIndex - 1);
+          renderCardControls(); renderCardNewsCanvas();
+        });
+        $("cardSlideTitle").addEventListener("input", (e) => { const c = state.cardSlides[state.activeCardIndex]; if (c) { c.title = e.target.value; renderCardNewsCanvas(); } });
+        $("cardSlideBody").addEventListener("input", (e) => { const c = state.cardSlides[state.activeCardIndex]; if (c) { c.body = e.target.value; renderCardNewsCanvas(); } });
+        $("cardSlidePhotoSelect").addEventListener("change", (e) => { const c = state.cardSlides[state.activeCardIndex]; if (c) { c.photoId = e.target.value || null; renderCardControls(); renderCardNewsCanvas(); } });
+        const syncCardSliders = () => {
+          const cur = state.cardSlides[state.activeCardIndex];
+          if (!cur) return;
+          $("cardOffsetX").value = cur.transform.x; $("cardOffsetY").value = cur.transform.y; $("cardZoom").value = cur.transform.zoom;
+          $("cardOffsetXVal").textContent = `${Math.round(cur.transform.x)}px`;
+          $("cardOffsetYVal").textContent = `${Math.round(cur.transform.y)}px`;
+          $("cardZoomVal").textContent = `${Math.round(cur.transform.zoom)}%`;
+          renderCardNewsCanvas();
+        };
+        $("cardOffsetX").addEventListener("input", (e) => { const c = state.cardSlides[state.activeCardIndex]; if (c) { c.transform.x = Number(e.target.value); syncCardSliders(); } });
+        $("cardOffsetY").addEventListener("input", (e) => { const c = state.cardSlides[state.activeCardIndex]; if (c) { c.transform.y = Number(e.target.value); syncCardSliders(); } });
+        $("cardZoom").addEventListener("input", (e) => { const c = state.cardSlides[state.activeCardIndex]; if (c) { c.transform.zoom = Number(e.target.value); syncCardSliders(); } });
+        $("btnResetCardTransform").addEventListener("click", () => { const c = state.cardSlides[state.activeCardIndex]; if (c) { c.transform = { x: 0, y: 0, zoom: 100 }; syncCardSliders(); } });
+        attachCanvasPhotoDrag($("cardNewsCanvas"), () => { const c = state.cardSlides[state.activeCardIndex]; return c && c.type !== "ending" && c.photoId ? c.transform : null; }, syncCardSliders);
+        $("btnSaveCurrentCardPng").addEventListener("click", () => {
+          renderCardNewsCanvas();
+          downloadDataUrl($("cardNewsCanvas").toDataURL("image/png"), createSafeFilename(`카드뉴스_${String(state.activeCardIndex + 1).padStart(2, "0")}`, "png"));
+          showToast("현재 카드를 저장했습니다.");
+        });
+        $("btnSaveAllCardsPng").addEventListener("click", () => {
+          const off = document.createElement("canvas");
+          state.cardSlides.forEach((slide, idx) => {
+            setTimeout(() => {
+              renderCardSlideToCanvas(off, slide, state.cardRatio);
+              downloadDataUrl(off.toDataURL("image/png"), createSafeFilename(`카드뉴스_${String(idx + 1).padStart(2, "0")}`, "png"));
+            }, idx * 200);
+          });
+          showToast(`카드뉴스 ${state.cardSlides.length}장 저장을 시작했습니다.`);
+        });
+
+        // 전체 초기화
+        $("btnResetAll").addEventListener("click", () => {
+          if (!confirm("입력 내용, 사진, 초안을 모두 초기화할까요?")) return;
+          ["programName", "categoryCustom", "eventLocation", "participantGroup", "participantCount", "activityMemo", "partnerInfo", "departmentContact", "verifiedQuotes", "futurePlan", "postTitle", "homepageBody", "instaCaption", "thumbBadgeText", "thumbSubtitleText", "thumbMainTitle", "hashtagCustomInput"]
+            .forEach((id) => { $(id).value = ""; delete $(id).dataset.manual; });
+          $("categorySelect").selectedIndex = 0;
+          $("categoryCustom").classList.add("hidden");
+          $("contentType").value = "A";
+          $("eventDate").value = getTodayISO();
+          if (state.editingMosaicPhotoId) closeRightPaneMosaicEditor(false);
+          state.photos = [];
+          state.coverPhotoId = null;
+          state.selectedHashtags = [...DEFAULT_HASHTAGS, "#강동구", "#복지관이야기"];
+          state.customHashtags = [];
+          state.draftGeneratedOnce = false;
+          state.homepageEditedManually = false;
+          state.thumbTransform = { x: 0, y: 0, zoom: 100 };
+          state.cardSlides = [];
+          state.activeCardIndex = 0;
+          state.checklist.fill(false);
+          document.querySelectorAll("[data-chk-idx]").forEach((cb) => { cb.checked = false; });
+          $("checklistStatus").textContent = `0 / ${CHECKLIST_ITEMS.length} 확인`;
+          $("step1GuardrailMsg").classList.add("hidden");
+          $("photoWarnMsg").classList.add("hidden");
+          $("draftOverwriteNotice").classList.add("hidden");
+          createDefaultSlides();
+          renderPhotoGrid();
+          renderCardControls();
+          syncLiveTitlesFromForm();
+          updateHomepageCharCount();
+          showToast("모든 입력을 초기화했습니다.");
+        });
+      }
+
+      /* =========================================================
+       * 13. 초기화 실행
+       * ========================================================= */
+      initFormOptions();
+      initMosaicEditorEvents();
+      initEvents();
+      loadPreset(true);
+      createDefaultSlides();
+      renderCardControls();
+      syncLiveTitlesFromForm();
+      updateReviewNeededBox();
+    })();
+  </script>
+</body>
+</html>

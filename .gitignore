@@ -1,0 +1,6 @@
+# macOS external drive & system metadata
+._*
+.DS_Store
+.AppleDouble
+.LSOverride
+Thumbs.db
