@@ -1356,6 +1356,39 @@
         document.body.removeChild(a);
       }
 
+      // 저장 창을 띄워 PC 또는 NAS(네트워크 드라이브) 폴더를 고르게 한다.
+      async function saveCanvasAsJpg(canvas, filename) {
+        let handle = null;
+        if (window.showSaveFilePicker) {
+          try {
+            handle = await window.showSaveFilePicker({
+              id: "unified-post",
+              suggestedName: filename,
+              types: [{ description: "JPG 이미지", accept: { "image/jpeg": [".jpg", ".jpeg"] } }]
+            });
+          } catch (err) {
+            if (err.name === "AbortError") return;
+            console.warn("저장 창을 열 수 없어 기본 다운로드로 저장합니다.", err);
+          }
+        }
+        if (!handle) {
+          downloadDataUrl(canvas.toDataURL("image/jpeg", 0.94), filename);
+          showToast("통합 게시물(JPG)을 다운로드 폴더에 저장했습니다.");
+          return;
+        }
+        try {
+          const blob = await new Promise((resolve) => canvas.toBlob(resolve, "image/jpeg", 0.94));
+          if (!blob) throw new Error("JPG 변환 실패");
+          const writable = await handle.createWritable();
+          await writable.write(blob);
+          await writable.close();
+          showToast(`선택한 위치에 저장했습니다: ${handle.name}`);
+        } catch (err) {
+          console.error(err);
+          showToast("저장하지 못했습니다. NAS 연결과 폴더 쓰기 권한을 확인해 주세요.");
+        }
+      }
+
       /* =========================================================
        * 4. 로컬 프리셋 저장 (localStorage)
        * ========================================================= */
@@ -3109,8 +3142,7 @@
 
         $("btnDownloadUnifiedJpg").addEventListener("click", () => {
           renderUnifiedPostCanvas();
-          downloadDataUrl($("unifiedPostCanvas").toDataURL("image/jpeg", 0.94), createSafeFilename("통합게시물", "jpg"));
-          showToast("통합 게시물(JPG)을 다운로드했습니다!");
+          saveCanvasAsJpg($("unifiedPostCanvas"), createSafeFilename("통합게시물", "jpg"));
         });
 
         // 우측 탭 & 팔레트
