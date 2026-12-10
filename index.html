@@ -828,6 +828,9 @@
                 <option value="D">D. 자원봉사</option>
                 <option value="E">E. 지역기관 협력</option>
                 <option value="F">F. 사업 마무리·성과</option>
+                <option value="G">G. 나들이·체험</option>
+                <option value="H">H. 캠페인·고립이웃</option>
+                <option value="I">I. 공연·수상</option>
               </select>
             </div>
             <div class="field">
@@ -915,12 +918,12 @@
 
           <div class="field">
             <label for="postTitle">게시글 제목 ([소식] 가이드 표준)</label>
-            <input type="text" id="postTitle" placeholder="[소식] 프로그램명 – 활동 핵심" />
+            <input type="text" id="postTitle" placeholder="[소식] 프로그램명 12월 활동" />
           </div>
 
           <div class="output-box">
             <div class="output-box-header">
-              <span class="output-box-title">활동 본문 초안 (KDSWC_Story_Content_Guide.md 기반)</span>
+              <span class="output-box-title">활동 본문 초안 (KDSWC_Story_2026_AI_Writing_Guide.md 기반)</span>
               <div style="display:flex; gap:6px; align-items:center;">
                 <span class="hint-text" id="homepageCharCount">0자</span>
                 <button type="button" class="btn-sm btn-blue" id="btnCopyHomepage">제목·본문 복사</button>
@@ -966,7 +969,7 @@
           <div class="output-box">
             <div class="output-box-header">
               <span class="output-box-title">최종 게시 전 검수 체크리스트</span>
-              <span class="hint-text" id="checklistStatus">0 / 6 확인</span>
+              <span class="hint-text" id="checklistStatus">0 / 8 확인</span>
             </div>
             <div class="checklist-grid" id="checklistContainer"></div>
           </div>
@@ -1222,6 +1225,8 @@
       const DEFAULT_HASHTAGS = ["#강동종합사회복지관", "#기아대책", "#감사드림"];
 
       const CHECKLIST_ITEMS = [
+        "제목의 사업·회차와 본문 내용 일치 확인",
+        "실제 활동일과 게시일 구분 및 요일 확인",
         "기관명·사업명·일시·장소·인원 사실 일치 확인",
         "참여자를 활동의 주체로 존중하는 표현 점검",
         "미확인 수치·감정·가상 인용 없음 확인",
@@ -1279,15 +1284,6 @@
         const dt = new Date(y, m - 1, d);
         const days = ["일", "월", "화", "수", "목", "금", "토"];
         return `${y}년 ${m}월 ${d}일(${days[dt.getDay()]})`;
-      }
-
-      function getSeasonLead(isoDate) {
-        if (!isoDate) return "";
-        const month = Number(isoDate.split("-")[1]);
-        if (month >= 3 && month <= 5) return "따스한 봄기운이 감도는 가운데,";
-        if (month >= 6 && month <= 8) return "싱그러운 여름날,";
-        if (month >= 9 && month <= 11) return "선선한 바람이 반가운 계절,";
-        return "찬 바람 속에서도 온기가 전해지는 겨울날,";
       }
 
       function hasBatchim(text) {
@@ -1424,7 +1420,10 @@
           C: ["#따뜻한나눔", "#후원감사"],
           D: ["#자원봉사", "#나눔동행"],
           E: ["#지역네트워크", "#협력사업"],
-          F: ["#사업성과", "#함께한시간"]
+          F: ["#사업성과", "#함께한시간"],
+          G: ["#나들이", "#함께한추억"],
+          H: ["#고립이웃", "#우리동네안전망"],
+          I: ["#공연", "#도전과성취"]
         }[data.contentType] || [];
 
         const candidates = [
@@ -1901,7 +1900,7 @@
       }
 
       /* =========================================================
-       * 7. 초안 생성 및 말투 다듬기 (KDSWC_Story_Content_Guide.md 기반)
+       * 7. 초안 생성 및 말투 다듬기 (KDSWC_Story_2026_AI_Writing_Guide.md 기반)
        * ========================================================= */
       function buildMissingItemsList(data) {
         const missing = [];
@@ -1933,6 +1932,29 @@
         box.classList.remove("hidden");
       }
 
+      // KDSWC_Story_2026_AI_Writing_Guide.md 5·7장: 유형별 구조, 어조, 의미 연결 문장
+      const TYPE_GUIDES = {
+        A: { flow: "목적 → 활동별 과정 → 결과 → 다음", tone: "정중하고 현장감 있게", meaning: "함께 배우고 직접 해 보는 시간은 일상 속 새로운 도전을 응원하는 과정이기도 합니다." },
+        B: { flow: "모임·행사 소개 → 이번 활동 → 협력 → 앞으로", tone: "밝고 친근하게", meaning: "함께 준비하고 의견을 나누는 과정은 이웃과 관계를 이어가는 바탕이 됩니다." },
+        C: { flow: "후원처 소개 → 구체 활동 → 전달 목적 → 감사", tone: "정중하고 감사하게", meaning: "이웃을 향한 관심과 나눔은 지역사회를 든든하게 하는 힘이 됩니다." },
+        D: { flow: "봉사자 소개 → 구체 활동 → 전달 목적 → 감사", tone: "정중하고 감사하게", meaning: "이웃을 위해 시간을 내어 함께하는 일은 지역사회를 든든하게 하는 힘이 됩니다." },
+        E: { flow: "일시 → 기관·안건 → 논의 → 향후 계획", tone: "명료한 공식체로", meaning: "기관 간의 협력은 주민에게 필요한 도움을 더 촘촘하게 연결하는 바탕이 됩니다." },
+        F: { flow: "기간 → 활동 정리 → 소감·성과 → 다음 계획", tone: "따뜻하되 사실적으로", meaning: "함께한 과정을 돌아보는 일은 다음 활동을 준비하는 밑거름이 됩니다." },
+        G: { flow: "출발 → 이동 → 체험 → 감사", tone: "존중을 담아 따뜻하게", meaning: "함께 나서는 시간은 일상에 쉼을 더하고 서로를 알아가는 기회가 됩니다." },
+        H: { flow: "문제·질문 → 활동 → 주민 반응 → 의미 → 후속", tone: "설명하고 성찰하듯", meaning: "이웃에게 먼저 관심을 건네는 일은 서로를 살피는 지역사회의 출발점입니다." },
+        I: { flow: "행사 → 준비 → 결과 → 성취 의미 → 축하", tone: "활기 있고 격려하듯", meaning: "결과만큼이나 준비하고 도전하는 과정도 소중한 성취입니다." }
+      };
+
+      // 가이드 4장: [소식] + 사업명 + 시기 + 활동. 사업명에 이미 있는 말은 반복하지 않는다
+      function buildPostTitle(data, prog) {
+        const month = data.eventDate && !/\d+월/.test(prog) ? `${Number(data.eventDate.split("-")[1])}월` : "";
+        const name = prog.replace(/^\[소식\]\s*/, "");
+        if (["C", "D", "E"].includes(data.contentType) && data.partnerInfo) return `[소식] ${josa(data.partnerInfo, "과/와")} 함께하는 ${name}`;
+        const suffix = { F: "마무리", G: "나들이" }[data.contentType] || "활동";
+        const parts = name.endsWith(suffix) ? [month, name] : [name, month, suffix];
+        return `[소식] ${parts.filter(Boolean).join(" ")}`;
+      }
+
       function generateDraftContent(styleOverride) {
         if (styleOverride) state.toneStyle = styleOverride;
         const data = getFormData();
@@ -1952,7 +1974,7 @@
         const firstCore = lines[0] || prog;
         const shortCore = firstCore.length > 26 ? firstCore.slice(0, 26) + "…" : firstCore;
 
-        $("postTitle").value = `[소식] ${prog} – ${shortCore}`;
+        $("postTitle").value = buildPostTitle(data, prog);
 
         const toneMap = {
           child: {
@@ -1979,7 +2001,6 @@
         const toneInfo = toneMap[data.tone] || toneMap.general;
 
         const datePart = data.eventDate ? formatKoreanDate(data.eventDate) : "최근";
-        const seasonLead = data.eventDate ? getSeasonLead(data.eventDate) + " " : "";
         const locPart = data.location ? `${data.location}에서 ` : "";
         const whoText = [data.participantGroup || (!data.participantCount ? toneInfo.subjectFallback : ""), data.participantCount]
           .filter(Boolean)
@@ -1990,12 +2011,12 @@
           paragraphs.push(`안녕하세요. ${toneInfo.greeting}`);
         }
 
-        let introLine = `${seasonLead}${datePart}, ${locPart}${josa(whoText, "과/와")} 함께 ‘${prog}’ 활동을 진행하였습니다.`;
-        if (data.contentType === "B") introLine = `${seasonLead}${datePart}, ${locPart}${josa(whoText, "이/가")} 한자리에 모이는 ‘${prog}’ 행사를 열었습니다.`;
-        else if (data.contentType === "C") introLine = `${seasonLead}${datePart}, ${locPart}${data.partnerInfo ? josa(data.partnerInfo, "과/와") + " 함께한 " : ""}‘${prog}’ 나눔 활동을 진행하였습니다.`;
-        else if (data.contentType === "D") introLine = `${seasonLead}${datePart}, ${locPart}${data.partnerInfo ? data.partnerInfo + " 봉사자분들과 " : "자원봉사자분들과 "}${josa(whoText, "이/가")} 함께하는 ‘${prog}’ 활동을 진행하였습니다.`;
-        else if (data.contentType === "E") introLine = `${seasonLead}${datePart}, ${locPart}${data.partnerInfo ? josa(data.partnerInfo, "과/와") + " 협력하여 " : "지역 유관기관과 협력하여 "}${josa(whoText, "을/를")} 위한 ‘${prog}’ 활동을 진행하였습니다.`;
-        else if (data.contentType === "F") introLine = `${seasonLead}${datePart}, ${locPart}${josa(whoText, "과/와")} 함께한 ‘${prog}’ 일정을 마무리하였습니다.`;
+        let introLine = `${datePart}, ${locPart}${josa(whoText, "과/와")} 함께 ‘${prog}’ 활동을 진행하였습니다.`;
+        if (data.contentType === "B") introLine = `${datePart}, ${locPart}${josa(whoText, "이/가")} 한자리에 모이는 ‘${prog}’ 행사를 열었습니다.`;
+        else if (data.contentType === "C") introLine = `${datePart}, ${locPart}${data.partnerInfo ? josa(data.partnerInfo, "과/와") + " 함께한 " : ""}‘${prog}’ 나눔 활동을 진행하였습니다.`;
+        else if (data.contentType === "D") introLine = `${datePart}, ${locPart}${data.partnerInfo ? data.partnerInfo + " 봉사자분들과 " : "자원봉사자분들과 "}${josa(whoText, "이/가")} 함께하는 ‘${prog}’ 활동을 진행하였습니다.`;
+        else if (data.contentType === "E") introLine = `${datePart}, ${locPart}${data.partnerInfo ? josa(data.partnerInfo, "과/와") + " 협력하여 " : "지역 유관기관과 협력하여 "}${josa(whoText, "을/를")} 위한 ‘${prog}’ 활동을 진행하였습니다.`;
+        else if (data.contentType === "F") introLine = `${datePart}, ${locPart}${josa(whoText, "과/와")} 함께한 ‘${prog}’ 일정을 마무리하였습니다.`;
         paragraphs.push(introLine);
 
         function formatMemoClause(line, style, idx, total) {
@@ -2020,11 +2041,11 @@
             if (style === "concise") return isCopula ? `${prefix}입니다.` : `${stem}습니다.`;
             if (style === "warm") {
               if (isCopula) return `${stem}랍니다.`;
-              return idx === total - 1 ? `${stem}으며 정겨운 시간을 보냈답니다.` : `${stem}답니다.`;
+              return idx === 0 && total > 1 ? `이날은 ${stem}는데요.` : `${stem}답니다.`;
             }
             // story
             if (isCopula) return `${stem}랍니다.`;
-            if (idx === 0) return `이날은 ${stem}는데요.`;
+            if (idx === 0) return total > 1 ? `이날은 ${stem}는데요.` : `이날은 ${stem}습니다.`;
             if (idx === total - 1 && total > 1) return `이어서 ${stem}답니다.`;
             return `또한 ${stem}습니다.`;
           }
@@ -2036,23 +2057,29 @@
         function formatMemoNoun(clean, style, idx, total) {
           if (style === "concise") return `${josa(clean, "을/를")} 진행했습니다.`;
           if (style === "warm") {
-            if (idx === 0) return `이날은 서로 인사를 나눈 뒤 ${josa(clean, "을/를")} 함께하며 정겨운 시간을 보냈는데요.`;
-            return `이어서 ${josa(clean, "을/를")} 차근차근 나누었답니다.`;
+            if (idx === 0) return `이날은 ${josa(clean, "을/를")} 함께했${total > 1 ? "는데요" : "답니다"}.`;
+            return `이어서 ${josa(clean, "을/를")} 함께했답니다.`;
           }
-          if (idx === 0) return `이날 활동에서는 ${josa(clean, "을/를")} 중심으로 시간을 보냈는데요.`;
-          if (idx === total - 1 && total > 1) return `이어서 ${josa(clean, "을/를")} 차근차근 함께했답니다.`;
+          if (idx === 0) return `이날 활동에서는 ${josa(clean, "을/를")} 중심으로 시간을 보냈${total > 1 ? "는데요" : "습니다"}.`;
+          if (idx === total - 1 && total > 1) return `이어서 ${josa(clean, "을/를")} 함께했답니다.`;
           return `또한 ${josa(clean, "을/를")} 이어갔습니다.`;
         }
 
-        const formattedSteps = lines.map((line, idx) => formatMemoClause(line, state.toneStyle, idx, lines.length));
+        // 협약·회의 등 기관 협력 소식은 기본 이야기체여도 공식 종결어미를 쓴다
+        const clauseStyle = data.contentType === "E" && state.toneStyle === "story" ? "concise" : state.toneStyle;
+        const formattedSteps = lines.map((line, idx) => formatMemoClause(line, clauseStyle, idx, lines.length));
         paragraphs.push(formattedSteps.join(" "));
 
         if (data.quotes) {
           paragraphs.push(`활동에 참여한 주민은 “${data.quotes.replace(/^["“]|["”]$/g, "")}”라고 소감을 전해주셨습니다.`);
         }
         if (data.partnerInfo && !["C", "D", "E"].includes(data.contentType)) {
-          paragraphs.push(`이번 활동에는 ${data.partnerInfo}에서 함께 마음을 보태주셔서 더욱 의미 있는 시간이 되었습니다.`);
+          paragraphs.push(`이번 활동에는 ${data.partnerInfo}에서 함께해 주셨습니다.`);
         }
+        if (state.toneStyle !== "concise") paragraphs.push(TYPE_GUIDES[data.contentType].meaning);
+
+        // 마무리는 감사·향후 계획·기관의 약속 중 최대 두 가지 (가이드 3장)
+        const beforeClosing = paragraphs.length;
         if (data.contentType === "C" || data.contentType === "D") {
           paragraphs.push(`지역사회를 위해 정성을 함께해 주신 ${data.partnerInfo || "모든 분"}께 진심으로 감사드립니다.`);
         } else if (data.contentType === "E" && data.partnerInfo) {
@@ -2062,7 +2089,7 @@
           paragraphs.push(`향후에는 ${data.futurePlan.replace(/[.。]+$/, "")} 계획을 이어갈 예정입니다.`);
         }
 
-        paragraphs.push(toneInfo.closing);
+        if (paragraphs.length - beforeClosing < 2) paragraphs.push(toneInfo.closing);
         if (data.departmentContact) paragraphs.push(`(문의: 강동종합사회복지관 ${data.departmentContact})`);
 
         $("homepageBody").value = paragraphs.join("\n\n");
@@ -2111,19 +2138,34 @@
 
       function buildAiPromptText() {
         const data = getFormData();
+        const typeLabel = $("contentType").selectedOptions[0].textContent;
+        const guide = TYPE_GUIDES[data.contentType];
         return [
-          "당신은 강동종합사회복지관 홈페이지 '복지관이야기' 초안 작성 담당자이다.",
-          "목표는 기관 고유의 따뜻함, 존중, 동행, 성장의 가치를 살리면서 정확한 활동 소식을 전달하는 것이다.",
-          "사용자가 제공한 아래 사실만 사용하고 확인되지 않은 숫자, 발언, 감정, 날씨, 지명, 성과를 만들어내지 않는다.",
-          "",
+          "당신은 강동종합사회복지관 홈페이지 '복지관이야기' 초안 작성 담당자이다. 아래 활동 자료를 유일한 사실 근거로 삼아 담당자 승인용 초안을 작성한다.",
+          "\n[작성 원칙]",
+          "1. 날짜, 인원, 지명, 발언, 감정, 날씨, 효과, 연락처, 직책자를 추정하지 않는다. 발언은 확인된 것만 인용한다.",
+          "2. 주민이 배우고 선택하고 나누는 주체가 되도록 쓴다. 장애, 고립, 노인, 아동을 시혜 대상으로 표현하지 않는다.",
+          "3. 제목은 [소식] + 공식 사업명 + 시기·회차·활동 핵심으로 쓰고, 날짜와 월을 중복하거나 자극적인 말을 넣지 않는다.",
+          "4. 인사와 기관 소개로 시작해 활동 맥락(일시·장소·대상·목적), 시간 순서의 구체적 장면, 의미, 마무리 순으로 쓴다.",
+          "5. 공식 사실과 감사·약속은 격식체(진행하였습니다), 현장 장면은 친근체(했는데요, 함께했습니다)를 쓴다. 감탄사를 남발하지 않는다.",
+          "6. 의미는 배움, 자신감, 관계, 나눔, 존중, 지역사회 중 실제 맥락에 맞는 것을 구체적으로 연결한다.",
+          "7. 마무리는 감사·응원·다음 활동·기관의 약속 중 1~2가지만 쓴다.",
+          "8. 본문은 500~1,000자를 권장하되 자료가 적으면 지어내지 말고 짧게 쓴다. 모바일에서 읽기 쉽게 문단을 나눈다.",
+          "9. 기존 게시물 문장을 복제하지 않고 개인정보와 민감정보를 넣지 않는다.",
+          `\n[이번 글의 유형] ${typeLabel}`,
+          `구조: ${guide.flow}`,
+          `어조: ${guide.tone}`,
+          "\n[활동 자료]",
           `프로그램명: ${data.programName || "(미입력)"}`,
-          `사업분류/유형: ${data.category} / ${data.contentType}`,
+          `사업분류: ${data.category}`,
           `일시/장소/인원: ${formatKoreanDate(data.eventDate)} / ${data.location} / ${[data.participantGroup, data.participantCount].filter(Boolean).join(" ")}`,
           `핵심 활동 메모:\n${data.memo || "(미입력)"}`,
           data.partnerInfo ? `협력·후원처: ${data.partnerInfo}` : "",
           data.quotes ? `확인된 발언: ${data.quotes}` : "",
           data.futurePlan ? `향후 계획: ${data.futurePlan}` : "",
-          `추천 해시태그: ${getSelectedHashtagString()}`
+          data.departmentContact ? `문의: 강동종합사회복지관 ${data.departmentContact}` : "",
+          `추천 해시태그: ${getSelectedHashtagString()}`,
+          "\n[출력 형식] 제목 / 게시용 본문 / 사진 배치 제안(선택) / 확인 필요 항목(본문과 분리)"
         ].filter(Boolean).join("\n");
       }
 
