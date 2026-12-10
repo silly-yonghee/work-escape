@@ -1048,11 +1048,11 @@
                 <button type="button" class="btn-sm" data-layout="grid2">2열 격자</button>
                 <button type="button" class="btn-sm" data-layout="heroGrid">대표+2열</button>
               </div>
-              <span class="hint-text" id="unifiedSizeLabel">1200 × 자동 px (JPG)</span>
+              <span class="hint-text" id="unifiedSizeLabel">980 × 자동 px (JPG)</span>
             </div>
 
             <div class="canvas-stage scrollable-preview">
-              <canvas id="unifiedPostCanvas" width="1200" height="1400" aria-label="통합 게시물 JPG 미리보기"></canvas>
+              <canvas id="unifiedPostCanvas" width="980" height="1400" aria-label="통합 게시물 JPG 미리보기"></canvas>
             </div>
 
             <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px;">
@@ -2306,9 +2306,12 @@
         const footerH = 112;
 
         const totalH = headerH + 40 + bodyCardH + (photosSectionH ? 36 + photosSectionH : 64) +(tagBoxH ? tagBoxH + 34 : 0) + footerH;
-        canvas.width = W;
-        canvas.height = totalH;
-        $("unifiedSizeLabel").textContent = `${W} × ${totalH}px (JPG)`;
+        // 레이아웃은 1200px 기준으로 계산하고 980px 폭으로 축소해 그린다
+        const outW = 980, scale = outW / W;
+        canvas.width = outW;
+        canvas.height = Math.floor(totalH * scale);
+        ctx.scale(scale, scale);
+        $("unifiedSizeLabel").textContent = `${outW} × ${canvas.height}px (JPG)`;
 
         // 2단계: 실제 그리기
         ctx.fillStyle = "#F4F6F9";
