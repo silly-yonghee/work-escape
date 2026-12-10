@@ -1028,14 +1028,14 @@
             </button>
           </div>
 
-          <!-- 공통 브랜드 컬러 팔레트 -->
+          <!-- 공통 사업별 컬러 팔레트 -->
           <div class="palette-row">
-            <span style="font-size:12px; font-weight:800; color:var(--text-secondary);">브랜드 컬러</span>
+            <span style="font-size:12px; font-weight:800; color:var(--text-secondary);">사업별 컬러</span>
             <div class="palette-swatches">
-              <button type="button" class="swatch-btn active" data-color="green"><span class="swatch-dot" style="background:#167A3B;"></span> Green</button>
-              <button type="button" class="swatch-btn" data-color="orange"><span class="swatch-dot" style="background:#E34927;"></span> Orange</button>
-              <button type="button" class="swatch-btn" data-color="yellow"><span class="swatch-dot" style="background:#FDD835;"></span> Yellow</button>
-              <button type="button" class="swatch-btn" data-color="blue"><span class="swatch-dot" style="background:#31A1C0;"></span> Blue</button>
+              <button type="button" class="swatch-btn active" data-color="green"><span class="swatch-dot" style="background:#167A3B;"></span> 복지관이야기</button>
+              <button type="button" class="swatch-btn" data-color="orange"><span class="swatch-dot" style="background:#E34927;"></span> 나눔이야기</button>
+              <button type="button" class="swatch-btn" data-color="yellow"><span class="swatch-dot" style="background:#FDD835;"></span> 서포터즈</button>
+              <button type="button" class="swatch-btn" data-color="blue"><span class="swatch-dot" style="background:#31A1C0;"></span> 후원</button>
             </div>
           </div>
 
@@ -1069,8 +1069,8 @@
           <div class="studio-pane hidden" id="paneThumbnail">
             <div class="form-grid-2">
               <div class="field">
-                <label for="thumbBadgeText">우측 상단 뱃지 (사업분류)</label>
-                <input type="text" id="thumbBadgeText" placeholder="사업분류" />
+                <label for="thumbBadgeText">우측 상단 뱃지 (사업별 컬러 명칭)</label>
+                <input type="text" id="thumbBadgeText" placeholder="사업별 컬러 명칭" />
               </div>
               <div class="field">
                 <label for="thumbSubtitleText">좌측 소제목 (프로그램명)</label>
@@ -1213,10 +1213,10 @@
       ];
 
       const BRAND_PALETTES = {
-        green:  { name: "Green",  hex: "#167A3B", textOnBg: "#FFFFFF", badgeBg: "rgba(255,255,255,0.22)", badgeText: "#FFFFFF", softBg: "#EAF6EE", accentText: "#167A3B" },
-        orange: { name: "Orange", hex: "#E34927", textOnBg: "#FFFFFF", badgeBg: "rgba(255,255,255,0.22)", badgeText: "#FFFFFF", softBg: "#FDF0EC", accentText: "#C83D1E" },
-        yellow: { name: "Yellow", hex: "#FDD835", textOnBg: "#111827", badgeBg: "rgba(17,24,39,0.12)",    badgeText: "#111827", softBg: "#FEFBE8", accentText: "#9A7400" },
-        blue:   { name: "Blue",   hex: "#31A1C0", textOnBg: "#FFFFFF", badgeBg: "rgba(255,255,255,0.22)", badgeText: "#FFFFFF", softBg: "#ECF7FA", accentText: "#217B95" }
+        green:  { name: "복지관이야기",  hex: "#167A3B", textOnBg: "#FFFFFF", badgeBg: "rgba(255,255,255,0.22)", badgeText: "#FFFFFF", softBg: "#EAF6EE", accentText: "#167A3B" },
+        orange: { name: "나눔이야기", hex: "#E34927", textOnBg: "#FFFFFF", badgeBg: "rgba(255,255,255,0.22)", badgeText: "#FFFFFF", softBg: "#FDF0EC", accentText: "#C83D1E" },
+        yellow: { name: "서포터즈", hex: "#FDD835", textOnBg: "#111827", badgeBg: "rgba(17,24,39,0.12)",    badgeText: "#111827", softBg: "#FEFBE8", accentText: "#9A7400" },
+        blue:   { name: "후원",   hex: "#31A1C0", textOnBg: "#FFFFFF", badgeBg: "rgba(255,255,255,0.22)", badgeText: "#FFFFFF", softBg: "#ECF7FA", accentText: "#217B95" }
       };
 
       const DEFAULT_HASHTAGS = ["#강동종합사회복지관", "#기아대책", "#감사드림"];
@@ -2334,7 +2334,7 @@
         ctx.fillStyle = palette.textOnBg;
         ctx.globalAlpha = 0.88;
         ctx.font = `700 24px ${fontMain}`;
-        ctx.fillText("강동종합사회복지관 · 복지관이야기", padX + bw + 18, 69);
+        ctx.fillText(`강동종합사회복지관 · ${palette.name}`, padX + bw + 18, 69);
         ctx.globalAlpha = 1;
 
         // 메인 제목
@@ -2506,7 +2506,7 @@
         ctx.fillStyle = palette.hex;
         ctx.fillRect(0, 0, W, headerH);
 
-        const badgeText = $("thumbBadgeText").value.trim() || getCategoryValue() || "복지관이야기";
+        const badgeText = $("thumbBadgeText").value.trim() || palette.name;
         ctx.font = `700 26px ${fontMain}`;
         const pillW = Math.max(120, ctx.measureText(badgeText).width + 52);
         const pillH = 50, pillX = W - 48 - pillW, pillY = 36;
@@ -2669,7 +2669,7 @@
         ctx.fillStyle = "#FFFFFF";
         ctx.fillRect(0, 0, W, H);
         const photo = state.photos.find((p) => p.id === slide.photoId) || null;
-        const categoryText = $("thumbBadgeText").value.trim() || getCategoryValue() || "복지관이야기";
+        const categoryText = $("thumbBadgeText").value.trim() || palette.name;
 
         if (slide.type === "cover") {
           const topH = ratioKey === "4:5" ? 410 : 340;
@@ -2863,8 +2863,7 @@
 
       function syncLiveTitlesFromForm() {
         const prog = $("programName").value.trim();
-        const cat = getCategoryValue();
-        if ($("thumbBadgeText").dataset.manual !== "1") $("thumbBadgeText").value = cat;
+        if ($("thumbBadgeText").dataset.manual !== "1") $("thumbBadgeText").value = BRAND_PALETTES[state.themeColor].name;
         if ($("thumbSubtitleText").dataset.manual !== "1") $("thumbSubtitleText").value = prog;
         if ($("thumbMainTitle").dataset.manual !== "1") {
           const memoLines = parseMemoLines($("activityMemo").value);
@@ -3077,7 +3076,7 @@
           btn.addEventListener("click", () => {
             state.themeColor = btn.dataset.color;
             document.querySelectorAll(".swatch-btn").forEach((b) => b.classList.toggle("active", b === btn));
-            renderAllPreviews();
+            syncLiveTitlesFromForm();
           });
         });
 
