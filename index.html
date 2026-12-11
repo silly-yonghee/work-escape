@@ -759,6 +759,8 @@
 
       <div class="header-actions">
         <span class="status-pill">100% 브라우저 처리 · 외부 전송 없음</span>
+        <button type="button" class="btn-sm btn-primary" id="btnLoadWork">작업원본 불러오기</button>
+        <input type="file" id="workFileInput" accept=".json,application/json" class="hidden" />
         <button type="button" class="btn-sm" id="btnResetAll">전체 초기화</button>
       </div>
     </div>
@@ -1064,8 +1066,13 @@
                 <button type="button" class="btn-primary btn-lg" style="padding:10px 18px; font-size:14px;" id="btnDownloadUnifiedJpg">
                   ⬇ 통합 게시물 JPG 다운로드
                 </button>
+                <button type="button" class="btn-orange btn-lg" style="padding:10px 18px; font-size:14px;" id="btnSaveWork">
+                  작업원본 저장 (수정용)
+                </button>
               </div>
             </div>
+            <p class="hint-text">작업원본을 저장해 두면 창을 닫은 뒤에도 맨 위 ‘작업원본 불러오기’로 이어서 수정할 수 있습니다. 모자이크 전 사진이 들어 있으니 외부에 보내거나 게시하지 마세요.</p>
+            <p class="hint-text">처음 저장할 때 고른 NAS 폴더에 계속 저장됩니다. <button type="button" class="btn-sm" id="btnChangeWorkFolder">저장 폴더 변경</button></p>
           </div>
 
           <!-- ② 홈페이지 대표 썸네일 (1200×800) -->
@@ -1357,36 +1364,176 @@
       }
 
       // 저장 창을 띄워 PC 또는 NAS(네트워크 드라이브) 폴더를 고르게 한다.
-      async function saveCanvasAsJpg(canvas, filename) {
+      async function saveBlob(makeBlob, filename, fileType, label, doneNote = "") {
         let handle = null;
         if (window.showSaveFilePicker) {
           try {
-            handle = await window.showSaveFilePicker({
-              id: "unified-post",
-              suggestedName: filename,
-              types: [{ description: "JPG 이미지", accept: { "image/jpeg": [".jpg", ".jpeg"] } }]
-            });
+            handle = await window.showSaveFilePicker({ id: "unified-post", suggestedName: filename, types: [fileType] });
           } catch (err) {
             if (err.name === "AbortError") return;
             console.warn("저장 창을 열 수 없어 기본 다운로드로 저장합니다.", err);
           }
         }
-        if (!handle) {
-          downloadDataUrl(canvas.toDataURL("image/jpeg", 0.94), filename);
-          showToast("통합 게시물(JPG)을 다운로드 폴더에 저장했습니다.");
-          return;
-        }
         try {
-          const blob = await new Promise((resolve) => canvas.toBlob(resolve, "image/jpeg", 0.94));
-          if (!blob) throw new Error("JPG 변환 실패");
+          const blob = await makeBlob();
+          if (!blob) throw new Error("파일 변환 실패");
+          if (!handle) {
+            const url = URL.createObjectURL(blob);
+            downloadDataUrl(url, filename);
+            setTimeout(() => URL.revokeObjectURL(url), 60000);
+            showToast(`${josa(label, "을/를")} 다운로드 폴더에 저장했습니다.${doneNote}`);
+            return;
+          }
           const writable = await handle.createWritable();
           await writable.write(blob);
           await writable.close();
-          showToast(`선택한 위치에 저장했습니다: ${handle.name}`);
+          showToast(`선택한 위치에 저장했습니다: ${handle.name}${doneNote}`);
         } catch (err) {
           console.error(err);
           showToast("저장하지 못했습니다. NAS 연결과 폴더 쓰기 권한을 확인해 주세요.");
         }
+      }
+
+      function saveCanvasAsJpg(canvas, filename) {
+        return saveBlob(
+          () => new Promise((resolve) => canvas.toBlob(resolve, "image/jpeg", 0.94)),
+          filename,
+          { description: "JPG 이미지", accept: { "image/jpeg": [".jpg", ".jpeg"] } },
+          "통합 게시물",
+          " 나중에 고치려면 ‘작업원본 저장’도 눌러 주세요."
+        );
+      }
+
+      /* =========================================================
+       * 3-1. 작업원본(.json) 저장·불러오기
+       * ========================================================= */
+      const WORK_FORMAT = "kdswc-story-work";
+      const WORK_TEXT_FIELDS = ["programName", "categoryCustom", "eventDate", "eventLocation", "participantGroup", "participantCount", "activityMemo", "partnerInfo", "departmentContact", "verifiedQuotes", "futurePlan", "postTitle", "homepageBody", "instaCaption"];
+      const WORK_THUMB_FIELDS = ["thumbBadgeText", "thumbSubtitleText", "thumbMainTitle"];
+      const WORK_SELECT_FIELDS = ["categorySelect", "contentType"];
+      const WORK_STATE_KEYS = ["themeColor", "unifiedLayout", "toneStyle", "coverPhotoId", "selectedHashtags", "customHashtags", "draftGeneratedOnce", "homepageEditedManually", "thumbTransform", "cardRatio", "cardSlides"];
+
+      function buildWorkData() {
+        const work = { format: WORK_FORMAT, version: 1, fields: {}, manualThumb: {}, state: {} };
+        [...WORK_TEXT_FIELDS, ...WORK_THUMB_FIELDS, ...WORK_SELECT_FIELDS].forEach((id) => { work.fields[id] = $(id).value; });
+        WORK_THUMB_FIELDS.forEach((id) => { work.manualThumb[id] = $(id).dataset.manual === "1"; });
+        WORK_STATE_KEYS.forEach((key) => { work.state[key] = state[key]; });
+        work.photos = state.photos.map((ph) => {
+          // 저장·불러오기를 반복해도 화질이 떨어지지 않게 처음 변환한 JPG를 계속 쓴다
+          if (!ph.sourceDataUrl) ph.sourceDataUrl = ph.baseCanvas.toDataURL("image/jpeg", 0.93);
+          const { id, name, caption, mosaicRects, mosaicEnabled, consentChecked, sourceDataUrl } = ph;
+          return { id, name, caption, mosaicRects, mosaicEnabled, consentChecked, sourceDataUrl };
+        });
+        return work;
+      }
+
+      // 고른 폴더는 이 브라우저에 기억한다(주소 문자열이 아니라 브라우저가 주는 폴더 핸들).
+      function workFolderStore(mode, run) {
+        return new Promise((resolve, reject) => {
+          const open = indexedDB.open("kdswc-story-helper", 1);
+          open.onupgradeneeded = () => open.result.createObjectStore("handles");
+          open.onerror = () => reject(open.error);
+          open.onsuccess = () => {
+            const tx = open.result.transaction("handles", mode);
+            const req = run(tx.objectStore("handles"));
+            tx.oncomplete = () => { open.result.close(); resolve(req.result); };
+            tx.onabort = () => { open.result.close(); reject(tx.error); };
+          };
+        });
+      }
+
+      async function pickWorkFolder() {
+        const dir = await window.showDirectoryPicker({ id: "work-folder", mode: "readwrite" });
+        await workFolderStore("readwrite", (store) => store.put(dir, "workFolder"))
+          .catch((err) => console.warn("저장 폴더를 기억하지 못했습니다.", err));
+        return dir;
+      }
+
+      async function getWorkFolder() {
+        const dir = await workFolderStore("readonly", (store) => store.get("workFolder")).catch(() => null);
+        if (!dir) return pickWorkFolder();
+        if (await dir.requestPermission({ mode: "readwrite" }) !== "granted") throw new Error("폴더 쓰기 권한 없음");
+        return dir;
+      }
+
+      async function changeWorkFolder() {
+        if (!window.showDirectoryPicker) { showToast("저장 폴더 지정은 크롬이나 엣지에서 사용할 수 있습니다."); return; }
+        try {
+          showToast(`작업원본을 ‘${(await pickWorkFolder()).name}’ 폴더에 저장합니다.`);
+        } catch (err) {
+          if (err.name !== "AbortError") { console.error(err); showToast("폴더를 지정하지 못했습니다."); }
+        }
+      }
+
+      async function saveWork() {
+        const filename = createSafeFilename("작업원본", "json");
+        const makeBlob = async () => new Blob([JSON.stringify(buildWorkData())], { type: "application/json" });
+        const saveAs = (note) => saveBlob(makeBlob, filename, { description: "작업원본", accept: { "application/json": [".json"] } }, "작업원본", note);
+        if (!window.showDirectoryPicker) return saveAs();
+        try {
+          const dir = await getWorkFolder();
+          const exists = await dir.getFileHandle(filename).then(() => true, (err) => {
+            if (err.name === "NotFoundError") return false;
+            throw err;
+          });
+          // 다른 직원의 원본을 말없이 지우지 않도록 확인한다
+          if (exists && !confirm(`‘${dir.name}’ 폴더에 같은 이름의 작업원본이 있습니다.\n${filename}\n\n덮어쓸까요? (취소하면 다른 이름으로 저장할 수 있습니다)`)) return saveAs();
+          const writable = await (await dir.getFileHandle(filename, { create: true })).createWritable();
+          await writable.write(await makeBlob());
+          await writable.close();
+          showToast(`‘${dir.name}’ 폴더에 작업원본을 저장했습니다.`);
+        } catch (err) {
+          if (err.name === "AbortError") return;
+          console.error(err);
+          showToast("지정한 폴더에 저장하지 못했습니다. NAS 연결을 확인하거나 다른 위치에 저장해 주세요.");
+          return saveAs(" (지정한 NAS 폴더에는 저장하지 못했습니다)");
+        }
+      }
+
+      // 파일 전체를 검사하고 사진까지 읽은 뒤 돌려준다. 문제가 있으면 예외를 던져 현재 작업을 건드리지 않는다.
+      async function parseWork(text) {
+        const work = JSON.parse(text);
+        const check = (ok) => { if (!ok) throw new Error("작업원본 형식이 아님"); };
+        const isText = (v) => typeof v === "string";
+        const isTransform = (t) => t && ["x", "y", "zoom"].every((k) => Number.isFinite(t[k]));
+
+        check(work && work.format === WORK_FORMAT && work.version === 1);
+        check(work.fields && work.manualThumb && work.state && Array.isArray(work.photos) && work.photos.length <= 10);
+        check([...WORK_TEXT_FIELDS, ...WORK_THUMB_FIELDS, ...WORK_SELECT_FIELDS].every((id) => isText(work.fields[id])));
+        check(WORK_SELECT_FIELDS.every((id) => [...$(id).options].some((o) => o.value === work.fields[id])));
+
+        const s = work.state;
+        check(Object.hasOwn(BRAND_PALETTES, s.themeColor));
+        check(["single", "grid2", "heroGrid"].includes(s.unifiedLayout));
+        check(["story", "warm", "concise"].includes(s.toneStyle));
+        check(["1:1", "4:5"].includes(s.cardRatio));
+        check([s.selectedHashtags, s.customHashtags].every((a) => Array.isArray(a) && a.every(isText)));
+        check(isTransform(s.thumbTransform));
+        check(Array.isArray(s.cardSlides) && s.cardSlides.length > 0 && s.cardSlides.every((c) =>
+          c && ["cover", "body", "ending"].includes(c.type) && isText(c.title) && isText(c.body) && isTransform(c.transform)));
+        check(work.photos.every((p) =>
+          p && [p.id, p.name, p.caption].every(isText) && isText(p.sourceDataUrl) && p.sourceDataUrl.startsWith("data:image/jpeg;base64,") &&
+          Array.isArray(p.mosaicRects) && p.mosaicRects.every((r) => r && ["x", "y", "w", "h"].every((k) => Number.isFinite(r[k])))));
+
+        for (const photo of work.photos) {
+          const img = await new Promise((resolve, reject) => {
+            const image = new Image();
+            image.onload = () => resolve(image);
+            image.onerror = () => reject(new Error("사진을 읽을 수 없음"));
+            image.src = photo.sourceDataUrl;
+          });
+          photo.baseCanvas = centerCropTo3x2Canvas(img);
+          photo.mosaicEnabled = photo.mosaicEnabled === true;
+          photo.consentChecked = photo.consentChecked === true;
+          await renderPhotoWithMosaic(photo);
+        }
+        return work;
+      }
+
+      function resetChecklist() {
+        state.checklist.fill(false);
+        document.querySelectorAll("[data-chk-idx]").forEach((cb) => { cb.checked = false; });
+        $("checklistStatus").textContent = `0 / ${CHECKLIST_ITEMS.length} 확인`;
       }
 
       /* =========================================================
@@ -3248,6 +3395,51 @@
           showToast(`카드뉴스 ${state.cardSlides.length}장 저장을 시작했습니다.`);
         });
 
+        // 작업원본 저장·불러오기
+        $("btnSaveWork").addEventListener("click", saveWork);
+        $("btnChangeWorkFolder").addEventListener("click", changeWorkFolder);
+        $("btnLoadWork").addEventListener("click", () => $("workFileInput").click());
+        $("workFileInput").addEventListener("change", async (e) => {
+          const file = e.target.files[0];
+          if (!file) return;
+          let work;
+          try {
+            work = await parseWork(await file.text());
+          } catch (err) {
+            console.error(err);
+            showToast("작업원본 파일을 읽을 수 없습니다. ‘작업원본 저장’으로 만든 파일인지 확인해 주세요.");
+            return;
+          } finally {
+            e.target.value = "";
+          }
+          const presetFields = ["programName", "categoryCustom", "eventDate", "eventLocation", "departmentContact"];
+          const hasWork = state.photos.length > 0 || WORK_TEXT_FIELDS.some((id) => !presetFields.includes(id) && $(id).value.trim());
+          if (hasWork && !confirm("지금 작성 중인 내용이 사라지고 작업원본으로 바뀝니다. 불러올까요?")) return;
+
+          if (state.editingMosaicPhotoId) closeRightPaneMosaicEditor(false);
+          Object.entries(work.fields).forEach(([id, value]) => {
+            if ([...WORK_TEXT_FIELDS, ...WORK_THUMB_FIELDS, ...WORK_SELECT_FIELDS].includes(id)) $(id).value = value;
+          });
+          WORK_THUMB_FIELDS.forEach((id) => { $(id).dataset.manual = work.manualThumb[id] ? "1" : ""; });
+          $("categoryCustom").classList.toggle("hidden", work.fields.categorySelect !== "__custom__");
+          WORK_STATE_KEYS.forEach((key) => { state[key] = work.state[key]; });
+          state.photos = work.photos;
+          state.activeCardIndex = 0;
+          resetChecklist();
+          ["step1GuardrailMsg", "photoWarnMsg", "draftOverwriteNotice"].forEach((id) => $(id).classList.add("hidden"));
+
+          document.querySelectorAll(".tone-pill").forEach((b) => b.classList.toggle("active", b.dataset.style === state.toneStyle));
+          document.querySelectorAll("[data-layout]").forEach((b) => b.classList.toggle("btn-primary", b.dataset.layout === state.unifiedLayout));
+          document.querySelectorAll(".swatch-btn").forEach((b) => b.classList.toggle("active", b.dataset.color === state.themeColor));
+          renderPhotoGrid();
+          renderCardControls();
+          setRatio(state.cardRatio);
+          syncThumbSliders();
+          syncLiveTitlesFromForm();
+          updateHomepageCharCount();
+          showToast("작업원본을 불러왔습니다. 필요한 부분만 수정해 주세요.");
+        });
+
         // 전체 초기화
         $("btnResetAll").addEventListener("click", () => {
           if (!confirm("입력 내용, 사진, 초안을 모두 초기화할까요?")) return;
@@ -3267,9 +3459,7 @@
           state.thumbTransform = { x: 0, y: 0, zoom: 100 };
           state.cardSlides = [];
           state.activeCardIndex = 0;
-          state.checklist.fill(false);
-          document.querySelectorAll("[data-chk-idx]").forEach((cb) => { cb.checked = false; });
-          $("checklistStatus").textContent = `0 / ${CHECKLIST_ITEMS.length} 확인`;
+          resetChecklist();
           $("step1GuardrailMsg").classList.add("hidden");
           $("photoWarnMsg").classList.add("hidden");
           $("draftOverwriteNotice").classList.add("hidden");
