@@ -1465,28 +1465,73 @@
         }
       }
 
+      // NAS가 응답하지 않을 때 끝없이 기다리지 않는다
+      function withTimeout(promise) {
+        return Promise.race([
+          promise,
+          new Promise((_, reject) => setTimeout(() => reject(new Error("응답 시간 초과")), 30000))
+        ]);
+      }
+
+      let pendingWorkWrite = null; // 시간 초과 뒤에도 끝나지 않은 NAS 저장
+
+      // 파일을 쓴 뒤 실제 크기까지 확인한다
+      function writeWorkFile(dir, filename, blob) {
+        let expired = false;
+        const write = async () => {
+          const handle = await dir.getFileHandle(filename, { create: true });
+          const writable = await handle.createWritable();
+          try {
+            await writable.write(blob);
+            if (expired) throw new Error("시간 초과로 저장을 취소함"); // 늦게 끝난 저장이 새 원본을 덮지 않게 한다
+            await writable.close();
+          } catch (err) {
+            await writable.abort().catch(() => {});
+            throw err;
+          }
+          if ((await handle.getFile()).size !== blob.size) throw new Error("저장된 파일 크기가 다름");
+        };
+        pendingWorkWrite = write().finally(() => { pendingWorkWrite = null; });
+        // 이미 마무리 단계(close)에 들어간 저장은 취소할 수 없으므로, 늦게 끝나면 알린다
+        pendingWorkWrite.then(() => {
+          if (expired) showToast("시간이 초과됐던 작업원본이 뒤늦게 지정 폴더에 저장되었습니다. 다운로드 폴더의 파일과 비교해 최신 파일을 사용해 주세요.");
+        }, () => {});
+        return withTimeout(pendingWorkWrite).catch((err) => { expired = true; throw err; });
+      }
+
       async function saveWork() {
+        const btn = $("btnSaveWork");
         const filename = createSafeFilename("작업원본", "json");
-        const makeBlob = async () => new Blob([JSON.stringify(buildWorkData())], { type: "application/json" });
-        const saveAs = (note) => saveBlob(makeBlob, filename, { description: "작업원본", accept: { "application/json": [".json"] } }, "작업원본", note);
+        // NAS를 건드리기 전에 내용을 먼저 완성해 둔다
+        const blob = new Blob([JSON.stringify(buildWorkData())], { type: "application/json" });
+        const saveAs = () => saveBlob(async () => blob, filename, { description: "작업원본", accept: { "application/json": [".json"] } }, "작업원본");
         if (!window.showDirectoryPicker) return saveAs();
+        btn.disabled = true;
+        let dir = null;
         try {
-          const dir = await getWorkFolder();
-          const exists = await dir.getFileHandle(filename).then(() => true, (err) => {
+          if (pendingWorkWrite) throw new Error("이전 저장이 아직 끝나지 않음");
+          dir = await getWorkFolder();
+          // 저장이 중단되어 남은 빈 파일(0바이트)은 없는 것으로 보고 다시 쓴다
+          const exists = await withTimeout(dir.getFileHandle(filename).then(async (h) => (await h.getFile()).size > 0, (err) => {
             if (err.name === "NotFoundError") return false;
             throw err;
-          });
+          }));
           // 다른 직원의 원본을 말없이 지우지 않도록 확인한다
-          if (exists && !confirm(`‘${dir.name}’ 폴더에 같은 이름의 작업원본이 있습니다.\n${filename}\n\n덮어쓸까요? (취소하면 다른 이름으로 저장할 수 있습니다)`)) return saveAs();
-          const writable = await (await dir.getFileHandle(filename, { create: true })).createWritable();
-          await writable.write(await makeBlob());
-          await writable.close();
+          if (exists && !confirm(`‘${dir.name}’ 폴더에 같은 이름의 작업원본이 있습니다.\n${filename}\n\n덮어쓸까요? (취소하면 다른 이름으로 저장할 수 있습니다)`)) return await saveAs();
+          showToast("작업원본을 저장하는 중입니다. 창을 닫지 마세요.");
+          clearTimeout(showToast._timer); // 저장이 끝날 때까지 안내를 계속 보여 준다
+          await writeWorkFile(dir, filename, blob);
           showToast(`‘${dir.name}’ 폴더에 작업원본을 저장했습니다.`);
         } catch (err) {
-          if (err.name === "AbortError") return;
+          if (!dir && err.name === "AbortError") return; // 폴더 선택 취소
           console.error(err);
-          showToast("지정한 폴더에 저장하지 못했습니다. NAS 연결을 확인하거나 다른 위치에 저장해 주세요.");
-          return saveAs(" (지정한 NAS 폴더에는 저장하지 못했습니다)");
+          // 작업을 잃지 않도록 다운로드 폴더에라도 저장한다
+          const url = URL.createObjectURL(blob);
+          downloadDataUrl(url, filename);
+          setTimeout(() => URL.revokeObjectURL(url), 60000);
+          showToast(`지정 폴더 저장을 확인하지 못해 다운로드 폴더에 저장했습니다. (${err.name}: ${err.message})`);
+        } finally {
+          btn.disabled = false;
         }
       }
 
@@ -3397,6 +3442,7 @@
 
         // 작업원본 저장·불러오기
         $("btnSaveWork").addEventListener("click", saveWork);
+        window.addEventListener("beforeunload", (e) => { if ($("btnSaveWork").disabled) e.preventDefault(); }); // 저장 중 창 닫기 방지
         $("btnChangeWorkFolder").addEventListener("click", changeWorkFolder);
         $("btnLoadWork").addEventListener("click", () => $("workFileInput").click());
         $("workFileInput").addEventListener("change", async (e) => {
@@ -3407,7 +3453,7 @@
             work = await parseWork(await file.text());
           } catch (err) {
             console.error(err);
-            showToast("작업원본 파일을 읽을 수 없습니다. ‘작업원본 저장’으로 만든 파일인지 확인해 주세요.");
+            showToast(file.size === 0 ? "빈 파일입니다. 저장이 끝나지 않은 파일이라 불러올 수 없습니다." : "작업원본 파일을 읽을 수 없습니다. ‘작업원본 저장’으로 만든 파일인지 확인해 주세요.");
             return;
           } finally {
             e.target.value = "";
