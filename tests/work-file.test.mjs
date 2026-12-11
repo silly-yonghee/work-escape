@@ -70,8 +70,10 @@ async function browserTest(seed) {
       let downloaded = null;
       HTMLAnchorElement.prototype.click = function () { downloaded = fetch(this.href).then((r) => r.text()); };
       const proto = FileSystemFileHandle.prototype, realWritable = proto.createWritable;
-      proto.createWritable = async () => ({ write: async () => {}, close: async () => {} }); // 저장이 끝났다고 하지만 빈 파일만 남는 경우
-      await (await root.getDirectoryHandle("NAS")).removeEntry((await (await root.getDirectoryHandle("NAS")).keys().next()).value);
+      proto.createWritable = async () => ({ write: async () => {}, close: async () => {}, abort: async () => {} }); // 저장이 끝났다고 하지만 빈 파일만 남는 경우
+      const nas = await root.getDirectoryHandle("NAS");
+      const workName = (await nas.keys().next()).value;
+      await nas.removeEntry(workName);
       await click("btnSaveWork");
       out.afterEmpty = await downloaded; out.emptyInFolder = await inFolder();
       // NAS 응답 없음: 다운로드로 남기고, 뒤늦게 풀려도 NAS에 쓰지 않는다
@@ -96,10 +98,25 @@ async function browserTest(seed) {
       FileSystemDirectoryHandle.prototype.getFileHandle = realGet;
       window.setTimeout = realTimeout;
       proto.createWritable = realWritable;
+      await nas.getFileHandle(workName, { create: true });
       asked = 0; await click("btnSaveWork"); // 빈 파일은 묻지 않고 다시 쓴다
       out.afterRetry = await inFolder(); out.askedForEmpty = asked;
       el("toast").textContent = ""; give("workFileInput", new File([""], "w.json"));
       await wait(() => el("toast").textContent); out.emptyToast = el("toast").textContent;
+      // 남은 빈 파일 정리: 1시간이 지난 빈 작업원본만 지운다
+      const put = async (name, text) => { const w = await (await nas.getFileHandle(name, { create: true })).createWritable(); await w.write(text); await w.close(); };
+      const names = async () => { const list = []; for await (const n of nas.keys()) list.push(n); return list.sort(); };
+      window.confirm = () => true;
+      await click("btnSaveWork");
+      const keep = await names();
+      const old = "20261211_옛글_작업원본.json";
+      await put(old, ""); await put(`${old}.crswap`, ""); await put("20261211_다른글_작업원본.json", "내용"); await put("메모.txt", "");
+      await click("btnSaveWork"); await new Promise((r) => setTimeout(r, 300));
+      out.recentKept = (await names()).length === keep.length + 4;
+      const realNow = Date.now; Date.now = () => realNow() + 7200000;
+      await click("btnSaveWork"); await new Promise((r) => setTimeout(r, 500));
+      Date.now = realNow;
+      out.cleaned = JSON.stringify(await names()) === JSON.stringify([...keep, "20261211_다른글_작업원본.json", "메모.txt"].sort());
       downloaded = null;
       await root.removeEntry("NAS", { recursive: true }); // NAS 연결 끊김
       await click("btnSaveWork");
@@ -147,11 +164,12 @@ try {
   assert.ok(a.picked === 1 && b.picked === 0, "폴더는 처음 한 번만 골라야 함");
   assert.ok(b.asked > 0 && b.keptInFolder, "덮어쓰기를 거절하면 폴더의 원본이 그대로여야 함");
   assert.ok(b.afterGone === b.work, "폴더가 없어지면 다른 위치에 저장해야 함");
-  assert.ok(b.emptyInFolder === "" && b.afterEmpty === b.work, "빈 파일만 저장되면 알아채고 다운로드로 남겨야 함");
+  assert.ok(b.emptyInFolder === undefined && b.afterEmpty === b.work, "빈 파일만 저장되면 지우고 다운로드로 남겨야 함");
   assert.ok(b.afterRetry === b.work && b.askedForEmpty === 0, "남은 빈 파일에는 묻지 않고 다시 저장해야 함");
   assert.ok([b.afterHang, b.whileHang, b.afterCloseHang, b.afterGetHang].every((t) => t === b.work), "NAS가 멈추면 다운로드로 남겨야 함");
   assert.match(b.lateToast, /뒤늦게/);
   assert.deepEqual(b.hang, { opened: 1, closed: 0, aborted: 1 });
+  assert.ok(b.recentKept && b.cleaned, "1시간이 지난 빈 작업원본만 지워야 함");
   assert.match(b.emptyToast, /빈 파일/);
   console.log(`통과 (사진 1장 작업원본 ${Math.round(a.work.length / 1024)}KB)`);
 } finally {
