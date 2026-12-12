@@ -1090,6 +1090,9 @@
                 <button type="button" class="btn-primary btn-lg" style="padding:10px 18px; font-size:14px;" id="btnDownloadUnifiedJpg">
                   ⬇ 통합 게시물 JPG 다운로드
                 </button>
+                <button type="button" class="btn-lg" style="padding:10px 18px; font-size:14px;" id="btnDownloadUnifiedParts" title="제목, 체크한 블록, 하단을 각각 JPG로 저장합니다">
+                  블록별로 따로 저장
+                </button>
                 <button type="button" class="btn-orange btn-lg" style="padding:10px 18px; font-size:14px;" id="btnSaveWork">
                   작업원본 저장 (수정용)
                 </button>
@@ -2535,6 +2538,19 @@
         renderUnifiedBlockList();
       }
 
+      let unifiedParts = [];
+
+      function unifiedPartCanvas(part) {
+        const src = $("unifiedPostCanvas"), scale = src.width / 1200;
+        const y = Math.max(0, Math.floor(part.y * scale));
+        const h = Math.min(src.height, Math.ceil((part.y + part.h) * scale)) - y;
+        const c = document.createElement("canvas");
+        c.width = src.width;
+        c.height = h;
+        c.getContext("2d").drawImage(src, 0, y, src.width, h, 0, 0, src.width, h);
+        return c;
+      }
+
       function drawUnifiedPost() {
         const canvas = $("unifiedPostCanvas");
         const ctx = canvas.getContext("2d");
@@ -2616,10 +2632,17 @@
         }
 
         let curY = headerH + 40;
+        // 블록별 저장에 쓸 위치 (1200px 기준). 위아래로 배경을 최대 24px 더 넣되 앞뒤 블록 사이 여백을 넘지 않는다
+        unifiedParts = [{ name: "제목", y: 0, h: headerH }];
+        let prevGap = 40;
         blocks.forEach((b) => {
           drawUnifiedBlock(ctx, b, padX, curY, innerW, palette, fontMain);
+          const top = Math.min(24, prevGap), bottom = Math.min(24, b.gap);
+          if (b.type !== "spacer") unifiedParts.push({ name: b.label || BLOCK_LABELS[b.type], y: curY - top, h: b.h + top + bottom });
+          prevGap = b.gap;
           curY += b.h + b.gap;
         });
+        unifiedParts.push({ name: "하단", y: totalH - footerH, h: footerH });
 
         // (E) 하단 기관 공식 푸터
         const fY = totalH - footerH;
@@ -2693,7 +2716,7 @@
       function resolveUnifiedBlocks(bodyText, tagsText) {
         const stored = state.unifiedBlocks ? syncUnifiedBlocks() : buildDefaultUnifiedBlocks();
         return stored.filter((b) => !b.off).flatMap((b) => {
-          if (b.type === "body") return [{ type: "text", text: bodyText }];
+          if (b.type === "body") return [{ type: "text", text: bodyText, label: "본문" }];
           if (b.type === "tags") return tagsText ? [{ type: "tags", text: tagsText }] : [];
           if (b.type === "photos") return [{ type: "photos", photos: b.ids.map((id) => state.photos.find((p) => p.id === id)) }];
           if (["text", "heading", "quote"].includes(b.type)) return b.text.trim() ? [{ ...b, text: b.text.trim() }] : [];
@@ -3505,6 +3528,16 @@
         $("btnDownloadUnifiedJpg").addEventListener("click", () => {
           renderUnifiedPostCanvas();
           saveCanvasAsJpg($("unifiedPostCanvas"), createSafeFilename("통합게시물", "jpg"));
+        });
+
+        $("btnDownloadUnifiedParts").addEventListener("click", () => {
+          renderUnifiedPostCanvas();
+          const parts = unifiedParts;
+          parts.forEach((part, i) => {
+            setTimeout(() => downloadDataUrl(unifiedPartCanvas(part).toDataURL("image/jpeg", 0.94),
+              createSafeFilename(`통합게시물_${String(i + 1).padStart(2, "0")}_${part.name}`, "jpg")), i * 180);
+          });
+          showToast(`제목, 체크한 블록, 하단을 ${parts.length}개 JPG로 나눠 저장합니다. 여러 파일 다운로드를 허용해 주세요.`);
         });
 
         // 우측 탭 & 팔레트

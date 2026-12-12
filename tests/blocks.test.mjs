@@ -62,6 +62,18 @@ async function browserTest(seed) {
       row(tags).querySelector("input[type=checkbox]").click();
       out.tagsOffShorter = height() < h2;
 
+      // 블록별 저장: 다운로드 대신 파일 이름과 이미지 크기를 모은다
+      const files = [];
+      const realClick = HTMLAnchorElement.prototype.click;
+      HTMLAnchorElement.prototype.click = function () { files.push({ name: this.download, href: this.href }); };
+      el("btnDownloadUnifiedParts").click();
+      await wait(() => files.length === 7);
+      await new Promise((r) => setTimeout(r, 400));
+      HTMLAnchorElement.prototype.click = realClick;
+      const sizes = await Promise.all(files.map((f) => new Promise((r) => { const im = new Image(); im.onload = () => r([im.width, im.height]); im.src = f.href; })));
+      out.parts = files.map((f, i) => [f.name.replace(/^.*통합게시물_/, ""), ...sizes[i]]);
+      out.canvasHeight = height();
+
       button(4, "↑").click();
       out.moved = rows();
 
@@ -122,6 +134,9 @@ try {
   assert.ok(a.pairShorter, "나란히 놓으면 이미지가 짧아져야 함");
   assert.ok(a.focused && a.quoteTaller && a.quoteKeepsFocus, "인용구를 추가하면 입력 칸에 커서가 가고, 입력하면 이미지에 들어가야 함");
   assert.ok(a.tagsOffShorter, "체크를 끈 블록은 이미지에서 빠져야 함");
+  assert.deepEqual(a.parts.map((p) => p[0]), ["01_제목.jpg", "02_본문.jpg", "03_인용구.jpg", "04_소제목.jpg", "05_사진.jpg", "06_사진.jpg", "07_하단.jpg"], "체크한 블록만 순서대로 저장해야 함");
+  assert.ok(a.parts.every(([, w, h]) => w === 980 && h > 40 && h < a.canvasHeight), "각 파일은 게시물 폭 그대로, 일부 높이만 담아야 함");
+  assert.ok(a.parts[4][2] > a.parts[2][2], "사진 블록이 인용구 블록보다 높아야 함");
   assert.deepEqual(a.moved.slice(3, 5), ["사진:사진 3", "사진:사진 1 · 2 나란히"]);
   assert.deepEqual(a.afterDelete.slice(3, 5), ["사진:사진 2", "사진:사진 1"], "지운 사진은 빠지고 번호가 다시 매겨져야 함");
   assert.deepEqual(a.afterAdd.slice(3, 6), ["사진:사진 2", "사진:사진 1", "사진:사진 3"], "새 사진은 마지막 사진 블록 뒤에 들어가야 함");
