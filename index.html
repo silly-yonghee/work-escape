@@ -659,6 +659,24 @@
     }
     .canvas-stage.draggable canvas:active { cursor: grabbing; }
 
+    /* 통합 게시물 블록 목록 */
+    .block-list { display: flex; flex-direction: column; gap: 6px; }
+    .block-row {
+      display: grid;
+      grid-template-columns: auto 64px 1fr auto;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 8px;
+      background-color: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      font-size: 12.5px;
+    }
+    .block-row.off { opacity: 0.5; }
+    .block-row .block-type { font-weight: 800; color: var(--text-secondary); }
+    .block-row textarea { width: 100%; min-height: 0; resize: vertical; font: inherit; padding: 4px 6px; }
+    .block-row .block-actions { display: flex; gap: 4px; align-items: center; }
+
     /* Right-Pane Enlarged Mosaic Editor */
     .mosaic-editor-panel {
       background-color: #fff7f4;
@@ -1060,6 +1078,12 @@
               <canvas id="unifiedPostCanvas" width="980" height="1400" aria-label="통합 게시물 JPG 미리보기"></canvas>
             </div>
 
+            <div class="transform-panel">
+              <span style="font-size:12px; font-weight:800; color:var(--text-secondary);">게시물 블록 (위에서부터 순서대로 그려집니다)</span>
+              <div class="block-list" id="unifiedBlockList"></div>
+              <p class="hint-text" style="margin:0;">순서를 바꾸거나 블록을 더하면 위 ‘사진 배치’ 대신 이 목록대로 그립니다. 체크를 끈 블록은 이미지에서 빠집니다.</p>
+            </div>
+
             <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px;">
               <button type="button" class="btn-blue" id="btnCopyHomepageFromStudio">홈페이지 글 복사</button>
               <div style="display:flex; gap:8px; flex-wrap:wrap;">
@@ -1254,6 +1278,7 @@
         toneStyle: "story", // "story" | "warm" | "concise"
         photos: [], // { id, name, caption, baseCanvas, displayDataUrl, displayImg, mosaicRects, mosaicEnabled, consentChecked }
         coverPhotoId: null,
+        unifiedBlocks: null, // null이면 '사진 배치' 자동 순서, 배열이면 사용자가 정한 블록 순서
         editingMosaicPhotoId: null,
         selectedHashtags: [...DEFAULT_HASHTAGS, "#강동구", "#복지관이야기"],
         customHashtags: [],
@@ -1411,7 +1436,7 @@
       const WORK_TEXT_FIELDS = ["programName", "categoryCustom", "eventDate", "eventLocation", "participantGroup", "participantCount", "activityMemo", "partnerInfo", "departmentContact", "verifiedQuotes", "futurePlan", "postTitle", "homepageBody", "instaCaption"];
       const WORK_THUMB_FIELDS = ["thumbBadgeText", "thumbSubtitleText", "thumbMainTitle"];
       const WORK_SELECT_FIELDS = ["categorySelect", "contentType"];
-      const WORK_STATE_KEYS = ["themeColor", "unifiedLayout", "toneStyle", "coverPhotoId", "selectedHashtags", "customHashtags", "draftGeneratedOnce", "homepageEditedManually", "thumbTransform", "cardRatio", "cardSlides"];
+      const WORK_STATE_KEYS = ["themeColor", "unifiedLayout", "toneStyle", "coverPhotoId", "selectedHashtags", "customHashtags", "draftGeneratedOnce", "homepageEditedManually", "thumbTransform", "cardRatio", "cardSlides", "unifiedBlocks"];
 
       function buildWorkData() {
         const work = { format: WORK_FORMAT, version: 1, fields: {}, manualThumb: {}, state: {} };
@@ -1577,6 +1602,10 @@
         check(["1:1", "4:5"].includes(s.cardRatio));
         check([s.selectedHashtags, s.customHashtags].every((a) => Array.isArray(a) && a.every(isText)));
         check(isTransform(s.thumbTransform));
+        check(s.unifiedBlocks == null || (Array.isArray(s.unifiedBlocks) && s.unifiedBlocks.every((b) => b && [undefined, true].includes(b.off) && (
+          ["body", "divider", "tags"].includes(b.type) ||
+          (["text", "heading", "quote"].includes(b.type) && isText(b.text)) ||
+          (b.type === "photos" && Array.isArray(b.ids) && b.ids.length >= 1 && b.ids.length <= 2 && b.ids.every(isText))))));
         check(Array.isArray(s.cardSlides) && s.cardSlides.length > 0 && s.cardSlides.every((c) =>
           c && ["cover", "body", "ending"].includes(c.type) && isText(c.title) && isText(c.body) && isTransform(c.transform)));
         check(work.photos.every((p) =>
@@ -2502,6 +2531,11 @@
        * 9. ① 통합 게시물 단일 JPG 레이아웃 렌더러 (핵심 신규 기능)
        * ========================================================= */
       function renderUnifiedPostCanvas() {
+        drawUnifiedPost();
+        renderUnifiedBlockList();
+      }
+
+      function drawUnifiedPost() {
         const canvas = $("unifiedPostCanvas");
         const ctx = canvas.getContext("2d");
         const W = 1200;
@@ -2522,7 +2556,7 @@
         const headerH = 140 + titleLines.length * 58 + 70;
 
         // 본문 영역은 블록 목록을 위에서부터 쌓는다. h는 블록 높이, gap은 다음 블록까지 여백
-        const blocks = buildDefaultUnifiedBlocks(bodyText, tagsText).map((b) => measureUnifiedBlock(ctx, b, innerW, fontMain));
+        const blocks = resolveUnifiedBlocks(bodyText, tagsText).map((b) => measureUnifiedBlock(ctx, b, innerW, fontMain));
         const footerH = 112;
 
         const totalH = headerH + 40 + blocks.reduce((sum, b) => sum + b.h + b.gap, 0) + footerH;
@@ -2608,9 +2642,9 @@
         }
       }
 
-      // 지금은 기존 레이아웃 순서 그대로 블록을 만든다 (본문 → 사진 → 해시태그)
-      function buildDefaultUnifiedBlocks(bodyText, tagsText) {
-        const blocks = [{ type: "text", text: bodyText }];
+      // '사진 배치' 버튼에 따른 자동 순서 (본문 → 사진 → 해시태그)
+      function buildDefaultUnifiedBlocks() {
+        const blocks = [{ type: "body" }];
         const ordered = [...state.photos];
         if (state.unifiedLayout === "heroGrid" && state.coverPhotoId) {
           const coverIdx = ordered.findIndex((p) => p.id === state.coverPhotoId);
@@ -2619,18 +2653,150 @@
         if (ordered.length > 0) {
           blocks.push({ type: "heading", text: "현장 활동 모습" });
           if (state.unifiedLayout === "single") {
-            ordered.forEach((p) => blocks.push({ type: "photos", photos: [p] }));
+            ordered.forEach((p) => blocks.push({ type: "photos", ids: [p.id] }));
           } else {
             const start = state.unifiedLayout === "heroGrid" ? 1 : 0;
-            if (start) blocks.push({ type: "photos", photos: [ordered[0]] });
+            if (start) blocks.push({ type: "photos", ids: [ordered[0].id] });
             // 2장씩 나란히, 마지막 홀수 1장은 가로 넓게
-            for (let i = start; i < ordered.length; i += 2) blocks.push({ type: "photos", photos: ordered.slice(i, i + 2) });
+            for (let i = start; i < ordered.length; i += 2) blocks.push({ type: "photos", ids: ordered.slice(i, i + 2).map((p) => p.id) });
           }
         } else {
           blocks.push({ type: "spacer", h: 28 });
         }
-        if (tagsText) blocks.push({ type: "tags", text: tagsText });
+        blocks.push({ type: "tags" });
         return blocks;
+      }
+
+      // 사용자가 정한 목록을 지금 사진과 맞춘다: 지운 사진은 빼고, 새 사진은 마지막 사진 블록 뒤에 넣는다
+      function syncUnifiedBlocks() {
+        const bs = state.unifiedBlocks;
+        const ids = new Set(state.photos.map((p) => p.id));
+        bs.forEach((b) => { if (b.type === "photos") b.ids = b.ids.filter((id) => ids.has(id)); });
+        for (let i = bs.length - 1; i >= 0; i--) if (bs[i].type === "photos" && bs[i].ids.length === 0) bs.splice(i, 1);
+        const used = new Set(bs.flatMap((b) => (b.type === "photos" ? b.ids : [])));
+        const fresh = state.photos.filter((p) => !used.has(p.id));
+        if (fresh.length) {
+          const lastPhoto = bs.findLastIndex((b) => b.type === "photos");
+          const tags = bs.findIndex((b) => b.type === "tags");
+          const at = lastPhoto >= 0 ? lastPhoto + 1 : tags >= 0 ? tags : bs.length;
+          bs.splice(at, 0, ...fresh.map((p) => ({ type: "photos", ids: [p.id] })));
+        }
+        return bs;
+      }
+
+      // 목록에 보이는 블록 (자동 순서의 여백 블록은 빼고 보여 준다)
+      function listedUnifiedBlocks() {
+        return state.unifiedBlocks ? syncUnifiedBlocks() : buildDefaultUnifiedBlocks().filter((b) => b.type !== "spacer");
+      }
+
+      // 그릴 블록: 체크를 끈 블록과 빈 글 블록은 빼고, 본문·해시태그·사진은 실제 내용으로 바꾼다
+      function resolveUnifiedBlocks(bodyText, tagsText) {
+        const stored = state.unifiedBlocks ? syncUnifiedBlocks() : buildDefaultUnifiedBlocks();
+        return stored.filter((b) => !b.off).flatMap((b) => {
+          if (b.type === "body") return [{ type: "text", text: bodyText }];
+          if (b.type === "tags") return tagsText ? [{ type: "tags", text: tagsText }] : [];
+          if (b.type === "photos") return [{ type: "photos", photos: b.ids.map((id) => state.photos.find((p) => p.id === id)) }];
+          if (["text", "heading", "quote"].includes(b.type)) return b.text.trim() ? [{ ...b, text: b.text.trim() }] : [];
+          return [b];
+        });
+      }
+
+      const BLOCK_LABELS = { body: "본문", text: "문단", heading: "소제목", quote: "인용구", divider: "구분선", photos: "사진", tags: "해시태그" };
+
+      function ensureEditableBlocks() {
+        if (!state.unifiedBlocks) state.unifiedBlocks = listedUnifiedBlocks();
+        return state.unifiedBlocks;
+      }
+
+      function editUnifiedBlocks(fn) {
+        fn(ensureEditableBlocks());
+        renderUnifiedPostCanvas();
+      }
+
+      function renderUnifiedBlockList() {
+        const list = $("unifiedBlockList");
+        const blocks = listedUnifiedBlocks();
+        const btn = (label, title, onClick, disabled = false) => {
+          const b = document.createElement("button");
+          b.type = "button";
+          b.className = "btn-sm";
+          b.textContent = label;
+          b.title = title;
+          b.setAttribute("aria-label", title);
+          b.disabled = disabled;
+          b.addEventListener("click", onClick);
+          return b;
+        };
+        list.replaceChildren(...blocks.map((b, i) => {
+          const name = `${i + 1}번 ${BLOCK_LABELS[b.type]}`;
+          const row = document.createElement("div");
+          row.className = `block-row${b.off ? " off" : ""}`;
+
+          const on = document.createElement("input");
+          on.type = "checkbox";
+          on.checked = !b.off;
+          on.title = "이미지에 넣기";
+          on.setAttribute("aria-label", `${name} 블록 이미지에 넣기`);
+          on.addEventListener("change", () => editUnifiedBlocks((bs) => { if (on.checked) delete bs[i].off; else bs[i].off = true; }));
+
+          const type = document.createElement("span");
+          type.className = "block-type";
+          type.textContent = BLOCK_LABELS[b.type];
+
+          const body = document.createElement("div");
+          if (["text", "heading", "quote"].includes(b.type)) {
+            const ta = document.createElement("textarea");
+            ta.rows = b.type === "heading" ? 1 : 2;
+            ta.value = b.text;
+            ta.placeholder = `${BLOCK_LABELS[b.type]} 내용을 입력하세요`;
+            ta.setAttribute("aria-label", `${name} 내용`);
+            // 입력 중에는 목록을 다시 만들지 않아야 커서가 유지된다
+            ta.addEventListener("input", () => { ensureEditableBlocks()[i].text = ta.value; drawUnifiedPost(); });
+            body.appendChild(ta);
+          } else if (b.type === "photos") {
+            const nums = b.ids.map((id) => state.photos.findIndex((p) => p.id === id) + 1);
+            body.append(`사진 ${nums.join(" · ")}${nums.length === 2 ? " 나란히" : ""} `);
+            const next = blocks[i + 1];
+            if (b.ids.length === 2) {
+              body.appendChild(btn("따로 놓기", `${name} 블록의 사진 2장을 따로 놓기`, () => editUnifiedBlocks((bs) => {
+                bs.splice(i, 1, { ...bs[i], ids: [bs[i].ids[0]] }, { type: "photos", ids: [bs[i].ids[1]] });
+              })));
+            } else if (next && next.type === "photos" && next.ids.length === 1) {
+              body.appendChild(btn("다음 사진과 나란히", `${name} 블록을 다음 사진과 나란히 놓기`, () => editUnifiedBlocks((bs) => {
+                bs.splice(i, 2, { ...bs[i], ids: [bs[i].ids[0], bs[i + 1].ids[0]] });
+              })));
+            }
+          } else if (b.type === "body") {
+            body.textContent = "3단계의 게시물 본문";
+          } else if (b.type === "tags") {
+            body.textContent = "선택한 해시태그";
+          }
+
+          const actions = document.createElement("div");
+          actions.className = "block-actions";
+          const move = (d) => editUnifiedBlocks((bs) => { bs.splice(i + d, 0, ...bs.splice(i, 1)); });
+          actions.append(
+            btn("↑", `${name} 블록 위로`, () => move(-1), i === 0),
+            btn("↓", `${name} 블록 아래로`, () => move(1), i === blocks.length - 1)
+          );
+          if (["text", "heading", "quote", "divider"].includes(b.type)) {
+            actions.appendChild(btn("✕", `${name} 블록 삭제`, () => editUnifiedBlocks((bs) => { bs.splice(i, 1); })));
+          }
+          const add = document.createElement("select");
+          add.setAttribute("aria-label", `${name} 블록 아래에 추가`);
+          add.title = "아래에 블록 추가";
+          [["", "+ 추가"], ["text", "문단"], ["heading", "소제목"], ["quote", "인용구"], ["divider", "구분선"]].forEach(([v, t]) => add.add(new Option(t, v)));
+          add.addEventListener("change", () => {
+            const t = add.value;
+            editUnifiedBlocks((bs) => { bs.splice(i + 1, 0, t === "divider" ? { type: t } : { type: t, text: "" }); });
+            const ta = list.children[i + 1] && list.children[i + 1].querySelector("textarea");
+            if (ta) ta.focus();
+          });
+          actions.appendChild(add);
+
+          row.append(on, type, body, actions);
+          return row;
+        }));
       }
 
       function measureUnifiedBlock(ctx, b, innerW, fontMain) {
@@ -2639,6 +2805,11 @@
           return { ...b, lines, h: 42 * 2 + Math.max(1, lines.length) * 44, gap: 36 };
         }
         if (b.type === "heading") return { ...b, h: 76, gap: 0 };
+        if (b.type === "divider") return { ...b, h: 2, gap: 36 };
+        if (b.type === "quote") {
+          const lines = wrapTextLinesWithFont(ctx, `italic 600 28px ${fontMain}`, b.text, innerW - 120);
+          return { ...b, lines, h: 36 * 2 + lines.length * 42, gap: 36 };
+        }
         if (b.type === "spacer") return { ...b, gap: 0 };
         if (b.type === "tags") {
           const lines = wrapTextLinesWithFont(ctx, `700 24px ${fontMain}`, b.text, innerW - 40);
@@ -2685,6 +2856,19 @@
           ctx.fillStyle = "#111827";
           ctx.font = `800 32px ${fontMain}`;
           ctx.fillText(b.text, padX + 24, y + 2);
+        } else if (b.type === "divider") {
+          ctx.fillStyle = "#CBD5E1";
+          ctx.fillRect(padX, y, innerW, b.h);
+        } else if (b.type === "quote") {
+          ctx.fillStyle = palette.softBg;
+          roundRectPath(ctx, padX, y, innerW, b.h, 18);
+          ctx.fill();
+          ctx.fillStyle = palette.hex;
+          ctx.font = `800 72px ${fontMain}`;
+          ctx.fillText("“", padX + 28, y + 14);
+          ctx.fillStyle = "#111827";
+          ctx.font = `italic 600 28px ${fontMain}`;
+          b.lines.forEach((ln, i) => ctx.fillText(ln, padX + 88, y + 36 + i * 42));
         } else if (b.type === "tags") {
           ctx.fillStyle = palette.softBg;
           roundRectPath(ctx, padX, y, innerW, b.h, 14);
@@ -3310,6 +3494,8 @@
         // 우측 통합 JPG 배치 옵션 & 다운로드
         document.querySelectorAll("[data-layout]").forEach((btn) => {
           btn.addEventListener("click", () => {
+            if (state.unifiedBlocks && !confirm("직접 정한 블록 순서와 추가한 블록이 사라지고 자동 배치로 바뀝니다. 계속할까요?")) return;
+            state.unifiedBlocks = null;
             state.unifiedLayout = btn.dataset.layout;
             document.querySelectorAll("[data-layout]").forEach((b) => b.classList.toggle("btn-primary", b === btn));
             renderUnifiedPostCanvas();
@@ -3452,7 +3638,7 @@
           });
           WORK_THUMB_FIELDS.forEach((id) => { $(id).dataset.manual = work.manualThumb[id] ? "1" : ""; });
           $("categoryCustom").classList.toggle("hidden", work.fields.categorySelect !== "__custom__");
-          WORK_STATE_KEYS.forEach((key) => { state[key] = work.state[key]; });
+          WORK_STATE_KEYS.forEach((key) => { state[key] = work.state[key] ?? null; }); // 예전 작업원본에는 unifiedBlocks가 없다
           state.photos = work.photos;
           state.activeCardIndex = 0;
           resetChecklist();
@@ -3482,6 +3668,7 @@
           if (state.editingMosaicPhotoId) closeRightPaneMosaicEditor(false);
           state.photos = [];
           state.coverPhotoId = null;
+          state.unifiedBlocks = null;
           state.selectedHashtags = [...DEFAULT_HASHTAGS, "#강동구", "#복지관이야기"];
           state.customHashtags = [];
           state.draftGeneratedOnce = false;
