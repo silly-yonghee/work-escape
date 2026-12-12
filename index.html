@@ -2521,81 +2521,11 @@
         const titleLines = wrapTextLines(ctx, titleText, innerW);
         const headerH = 140 + titleLines.length * 58 + 70;
 
-        ctx.font = `500 28px ${fontMain}`;
-        const bodyLines = wrapTextLines(ctx, bodyText, innerW - 64);
-        const bodyLineH = 44;
-        const bodyCardPadY = 42;
-        const bodyCardH = bodyCardPadY * 2 + Math.max(1, bodyLines.length) * bodyLineH;
-
-        // 사진 배치 블록 계측
-        const photos = state.photos;
-        const photoBlocks = [];
-        if (photos.length > 0) {
-          let ordered = [...photos];
-          if (state.unifiedLayout === "heroGrid" && state.coverPhotoId) {
-            const coverIdx = ordered.findIndex((p) => p.id === state.coverPhotoId);
-            if (coverIdx > 0) {
-              const [c] = ordered.splice(coverIdx, 1);
-              ordered.unshift(c);
-            }
-          }
-
-          if (state.unifiedLayout === "single") {
-            ordered.forEach((p, idx) => {
-              const capLines = p.caption.trim() ? wrapTextLinesWithFont(ctx, `500 25px ${fontMain}`, p.caption.trim(), innerW - 44) : [];
-              const capH = capLines.length > 0 ? 28 + capLines.length * 36 : 0;
-              photoBlocks.push({ mode: "full", items: [{ photo: p, idx: idx + 1, capLines, imgW: innerW, imgH: 715, capH }] });
-            });
-          } else {
-            let startIndex = 0;
-            if (state.unifiedLayout === "heroGrid") {
-              const first = ordered[0];
-              const capLines = first.caption.trim() ? wrapTextLinesWithFont(ctx, `500 25px ${fontMain}`, first.caption.trim(), innerW - 44) : [];
-              const capH = capLines.length > 0 ? 28 + capLines.length * 36 : 0;
-              photoBlocks.push({ mode: "full", items: [{ photo: first, idx: 1, capLines, imgW: innerW, imgH: 715, capH }] });
-              startIndex = 1;
-            }
-            const colGap = 24;
-            const colW = (innerW - colGap) / 2;
-            const colImgH = Math.round((colW * 2) / 3);
-            for (let i = startIndex; i < ordered.length; i += 2) {
-              if (i + 1 >= ordered.length) {
-                // 마지막 홀수 1장은 가로 넓게 배치
-                const p = ordered[i];
-                const capLines = p.caption.trim() ? wrapTextLinesWithFont(ctx, `500 25px ${fontMain}`, p.caption.trim(), innerW - 44) : [];
-                const capH = capLines.length > 0 ? 28 + capLines.length * 36 : 0;
-                photoBlocks.push({ mode: "full", items: [{ photo: p, idx: i + 1, capLines, imgW: innerW, imgH: 715, capH }] });
-              } else {
-                const pair = [ordered[i], ordered[i + 1]].map((p, off) => {
-                  const capLines = p.caption.trim() ? wrapTextLinesWithFont(ctx, `500 23px ${fontMain}`, p.caption.trim(), colW - 32) : [];
-                  const capH = capLines.length > 0 ? 24 + capLines.length * 33 : 0;
-                  return { photo: p, idx: i + 1 + off, capLines, imgW: colW, imgH: colImgH, capH };
-                });
-                photoBlocks.push({ mode: "pair", items: pair, colGap });
-              }
-            }
-          }
-        }
-
-        let photosSectionH = 0;
-        if (photoBlocks.length > 0) {
-          photosSectionH += 76; // 섹션 타이틀
-          photoBlocks.forEach((blk) => {
-            if (blk.mode === "full") {
-              const item = blk.items[0];
-              photosSectionH += item.imgH + (item.capH ? item.capH + 10 : 0) + 32;
-            } else {
-              const maxCapH = Math.max(blk.items[0].capH, blk.items[1].capH);
-              photosSectionH += blk.items[0].imgH + (maxCapH ? maxCapH + 10 : 0) + 32;
-            }
-          });
-        }
-
-        const tagLines = tagsText ? wrapTextLinesWithFont(ctx, `700 24px ${fontMain}`, tagsText, innerW - 40) : [];
-        const tagBoxH = tagLines.length > 0 ? 44 + tagLines.length * 34 : 0;
+        // 본문 영역은 블록 목록을 위에서부터 쌓는다. h는 블록 높이, gap은 다음 블록까지 여백
+        const blocks = buildDefaultUnifiedBlocks(bodyText, tagsText).map((b) => measureUnifiedBlock(ctx, b, innerW, fontMain));
         const footerH = 112;
 
-        const totalH = headerH + 40 + bodyCardH + (photosSectionH ? 36 + photosSectionH : 64) +(tagBoxH ? tagBoxH + 34 : 0) + footerH;
+        const totalH = headerH + 40 + blocks.reduce((sum, b) => sum + b.h + b.gap, 0) + footerH;
         // 레이아웃은 1200px 기준으로 계산하고 980px 폭으로 축소해 그린다
         const outW = 980, scale = outW / W;
         canvas.width = outW;
@@ -2652,70 +2582,10 @@
         }
 
         let curY = headerH + 40;
-
-        // (B) 본문 카드
-        ctx.fillStyle = "#FFFFFF";
-        roundRectPath(ctx, padX, curY, innerW, bodyCardH, 18);
-        ctx.fill();
-        ctx.strokeStyle = "#E2E8F0";
-        ctx.lineWidth = 2;
-        ctx.stroke();
-
-        // 좌측 포인트 바
-        ctx.fillStyle = palette.hex;
-        roundRectPath(ctx, padX, curY + 24, 8, bodyCardH - 48, 4);
-        ctx.fill();
-
-        ctx.fillStyle = "#111827";
-        ctx.font = `500 28px ${fontMain}`;
-        ctx.textBaseline = "top";
-        bodyLines.forEach((ln, i) => {
-          ctx.fillText(ln, padX + 36, curY + bodyCardPadY + i * bodyLineH);
+        blocks.forEach((b) => {
+          drawUnifiedBlock(ctx, b, padX, curY, innerW, palette, fontMain);
+          curY += b.h + b.gap;
         });
-        curY += bodyCardH + 36;
-
-        // (C) 활동 사진 + 하단 관련 내용 섹션
-        if (photoBlocks.length > 0) {
-          // 섹션 헤더
-          ctx.fillStyle = palette.hex;
-          roundRectPath(ctx, padX, curY + 6, 10, 32, 5);
-          ctx.fill();
-          ctx.fillStyle = "#111827";
-          ctx.font = `800 32px ${fontMain}`;
-          ctx.fillText("현장 활동 모습", padX + 24, curY + 2);
-          curY += 76;
-
-          photoBlocks.forEach((blk) => {
-            if (blk.mode === "full") {
-              const item = blk.items[0];
-              drawUnifiedPhotoItem(ctx, item, padX, curY, palette, fontMain, 25, 36);
-              curY += item.imgH + (item.capH ? item.capH + 10 : 0) + 32;
-            } else {
-              const item0 = blk.items[0];
-              const item1 = blk.items[1];
-              const maxCapH = Math.max(item0.capH, item1.capH);
-              drawUnifiedPhotoItem(ctx, item0, padX, curY, palette, fontMain, 23, 33, maxCapH);
-              drawUnifiedPhotoItem(ctx, item1, padX + item0.imgW + blk.colGap, curY, palette, fontMain, 23, 33, maxCapH);
-              curY += item0.imgH + (maxCapH ? maxCapH + 10 : 0) + 32;
-            }
-          });
-        } else {
-          curY += 28;
-        }
-
-        // (D) 해시태그 바
-        if (tagLines.length > 0) {
-          ctx.fillStyle = palette.softBg;
-          roundRectPath(ctx, padX, curY, innerW, tagBoxH, 14);
-          ctx.fill();
-          ctx.fillStyle = palette.accentText;
-          ctx.font = `700 24px ${fontMain}`;
-          ctx.textBaseline = "top";
-          tagLines.forEach((ln, i) => {
-            ctx.fillText(ln, padX + 22, curY + 22 + i * 34);
-          });
-          curY += tagBoxH + 34;
-        }
 
         // (E) 하단 기관 공식 푸터
         const fY = totalH - footerH;
@@ -2735,6 +2605,97 @@
           ctx.fillStyle = "#374151";
           ctx.font = `700 22px ${fontMain}`;
           ctx.fillText(`문의: ${data.departmentContact}`, W - padX, fY + 42);
+        }
+      }
+
+      // 지금은 기존 레이아웃 순서 그대로 블록을 만든다 (본문 → 사진 → 해시태그)
+      function buildDefaultUnifiedBlocks(bodyText, tagsText) {
+        const blocks = [{ type: "text", text: bodyText }];
+        const ordered = [...state.photos];
+        if (state.unifiedLayout === "heroGrid" && state.coverPhotoId) {
+          const coverIdx = ordered.findIndex((p) => p.id === state.coverPhotoId);
+          if (coverIdx > 0) ordered.unshift(...ordered.splice(coverIdx, 1));
+        }
+        if (ordered.length > 0) {
+          blocks.push({ type: "heading", text: "현장 활동 모습" });
+          if (state.unifiedLayout === "single") {
+            ordered.forEach((p) => blocks.push({ type: "photos", photos: [p] }));
+          } else {
+            const start = state.unifiedLayout === "heroGrid" ? 1 : 0;
+            if (start) blocks.push({ type: "photos", photos: [ordered[0]] });
+            // 2장씩 나란히, 마지막 홀수 1장은 가로 넓게
+            for (let i = start; i < ordered.length; i += 2) blocks.push({ type: "photos", photos: ordered.slice(i, i + 2) });
+          }
+        } else {
+          blocks.push({ type: "spacer", h: 28 });
+        }
+        if (tagsText) blocks.push({ type: "tags", text: tagsText });
+        return blocks;
+      }
+
+      function measureUnifiedBlock(ctx, b, innerW, fontMain) {
+        if (b.type === "text") {
+          const lines = wrapTextLinesWithFont(ctx, `500 28px ${fontMain}`, b.text, innerW - 64);
+          return { ...b, lines, h: 42 * 2 + Math.max(1, lines.length) * 44, gap: 36 };
+        }
+        if (b.type === "heading") return { ...b, h: 76, gap: 0 };
+        if (b.type === "spacer") return { ...b, gap: 0 };
+        if (b.type === "tags") {
+          const lines = wrapTextLinesWithFont(ctx, `700 24px ${fontMain}`, b.text, innerW - 40);
+          return { ...b, lines, h: 44 + lines.length * 34, gap: 34 };
+        }
+        if (b.type === "photos") {
+          const pair = b.photos.length === 2;
+          const colGap = 24;
+          const imgW = pair ? (innerW - colGap) / 2 : innerW;
+          const imgH = pair ? Math.round((imgW * 2) / 3) : 715;
+          const capFont = pair ? 23 : 25, capLineH = pair ? 33 : 36;
+          const items = b.photos.map((p) => {
+            const capLines = p.caption.trim() ? wrapTextLinesWithFont(ctx, `500 ${capFont}px ${fontMain}`, p.caption.trim(), imgW - (pair ? 32 : 44)) : [];
+            const capH = capLines.length > 0 ? (pair ? 24 : 28) + capLines.length * capLineH : 0;
+            return { photo: p, capLines, imgW, imgH, capH };
+          });
+          const capH = Math.max(...items.map((it) => it.capH));
+          return { ...b, items, colGap, capFont, capLineH, capH, h: imgH + (capH ? capH + 10 : 0), gap: 32 };
+        }
+        throw new Error(`알 수 없는 블록: ${b.type}`);
+      }
+
+      function drawUnifiedBlock(ctx, b, padX, y, innerW, palette, fontMain) {
+        ctx.textAlign = "left";
+        ctx.textBaseline = "top";
+        if (b.type === "text") {
+          ctx.fillStyle = "#FFFFFF";
+          roundRectPath(ctx, padX, y, innerW, b.h, 18);
+          ctx.fill();
+          ctx.strokeStyle = "#E2E8F0";
+          ctx.lineWidth = 2;
+          ctx.stroke();
+          // 좌측 포인트 바
+          ctx.fillStyle = palette.hex;
+          roundRectPath(ctx, padX, y + 24, 8, b.h - 48, 4);
+          ctx.fill();
+          ctx.fillStyle = "#111827";
+          ctx.font = `500 28px ${fontMain}`;
+          b.lines.forEach((ln, i) => ctx.fillText(ln, padX + 36, y + 42 + i * 44));
+        } else if (b.type === "heading") {
+          ctx.fillStyle = palette.hex;
+          roundRectPath(ctx, padX, y + 6, 10, 32, 5);
+          ctx.fill();
+          ctx.fillStyle = "#111827";
+          ctx.font = `800 32px ${fontMain}`;
+          ctx.fillText(b.text, padX + 24, y + 2);
+        } else if (b.type === "tags") {
+          ctx.fillStyle = palette.softBg;
+          roundRectPath(ctx, padX, y, innerW, b.h, 14);
+          ctx.fill();
+          ctx.fillStyle = palette.accentText;
+          ctx.font = `700 24px ${fontMain}`;
+          b.lines.forEach((ln, i) => ctx.fillText(ln, padX + 22, y + 22 + i * 34));
+        } else if (b.type === "photos") {
+          // 한 장일 때는 그 사진의 설명 높이, 두 장일 때는 더 긴 쪽 높이에 맞춘다
+          const forced = b.items.length === 2 ? b.capH : 0;
+          b.items.forEach((it, i) => drawUnifiedPhotoItem(ctx, it, padX + i * (it.imgW + b.colGap), y, palette, fontMain, b.capFont, b.capLineH, forced));
         }
       }
 
